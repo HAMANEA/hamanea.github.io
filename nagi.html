@@ -521,29 +521,15 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
 <div class="brake leave"><div class="pic"><img src="img/chara/nagi_angry_big.webp?v=20261126" alt="怒っているなぎ" loading="lazy"></div>
 <div><q><b>あたしは、<br>好きに<br>飛びたいの！</b>自由にやらせて！</q></div></div>
 <div class="mdb">   <!-- 絵の下のバナー：標準＝シルバー / OVER DRIVE 改＝紫（なおちゃん 11-27） -->
-<a class="mdb-c std" href="#part1"><span class="mdb-k">OFF ／ はじめはこちら</span><b>標準設定</b><p>学園のころのロジックで飛びます。ロットは攻め・標準・守りから選べます。</p><i>PART 1 →</i></a>
-<a class="mdb-c odb" href="#part2"><span class="mdb-k">ON ／ HAMA NAGI LV5 だけ</span><b>OVER DRIVE <em>改</em></b><p>ロジックの数字を、ぜんぶ自分で決める改造機体。ロットは固定ロットだけです。</p><i>PART 2 →</i></a>
+<a class="mdb-c std" href="#s1"><span class="mdb-k">OFF ／ はじめはこちら</span><b>標準設定</b><p>学園のころのロジックで飛びます。ロットは攻め・標準・守りから選べます。</p><i>くわしく →</i></a>
+<a class="mdb-c odb" href="#od"><span class="mdb-k">ON ／ HAMA NAGI LV5 だけ</span><b>OVER DRIVE <em>改</em></b><p>ロジックの数字を、ぜんぶ自分で決める改造機体。ロットは固定ロットだけです。</p><i>くわしく →</i></a>
 </div>
 <div class="note" style="border-left-color:#fff"><b>本ソフトは投資助言ではありません。売買の判断・設定・資金の管理は、ご自身の責任で行ってください。</b><br><span class="small">この説明書は、ソフトの動きと使い方を説明するものです。数字を自分で決める EA なので、どの数字にするかも、ご自身で決めていただきます。過去の成績は、これからの成績を約束するものではありません。</span></div>
 
-<nav class="toc"><b>目次</b>
-<ol>
-<li><a href="#s1">HAMA NAGI LV5とは</a></li>
-<li><a href="#s2">パネルの見かた</a></li>
-<li><a href="#s3">追加の設定</a></li>
-<li><a href="#s4">ロットの決まり方</a></li>
-<li><a href="#s5">初期値</a></li>
-<li><a href="#s6">OVER DRIVE 改</a></li>
-<li><a href="#s7">ロジックの項目</a></li>
-<li><a href="#s8">はじめ方とよくある質問</a></li>
-<li><a href="#s9">ライセンス</a></li>
-<li><a href="#s10">免責事項</a></li>
-</ol></nav>
-<div class="part std" id="part1"><span class="pn">PART 1</span><b>標準設定</b><small>OVER DRIVE 改 OFF ／ はじめはこちら</small></div>
 <section id="s1">
 <h2><span class="no">01</span>HAMA NAGI LV5とは</h2>
 <div class="oneline"><b>はじめは「標準設定」で飛びます。</b>学園のころのロジックで、なみの機体（HAMA NAMITORE G4）と同じ RSI 逆張りのしくみです。</div>
-<p>この EA には、もうひとつ <b style="color:#b98cf0">OVER DRIVE 改</b> という切りかえがあります。ON にすると、ロジックの数字をぜんぶ自分で決められる「改造機体」になります（くわしくは、うしろの OVER DRIVE 改の章）。</p>
+<p>この EA には、もうひとつ <b style="color:#b98cf0">OVER DRIVE 改</b> という切りかえがあります。ON にすると、ロジックの数字をぜんぶ自分で決められる「改造機体」になります（くわしくは、下の OVER DRIVE 改）。</p>
 <h3>2つのロジックを同時に動かします</h3>
 <div class="two">
   <div class="a"><h4><b class="shoal">A</b></h4>1つめのロジックです。</div>
@@ -552,165 +538,7 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
 <p>A と B は別々に動きます。<span class="nw">決済</span> <span class="nw">相殺</span> <span class="nw">本数</span> も混ぜません。A が<b class="long">買い</b>、B が<b class="short">売り</b>を同時に持つこともあるので、両建できる口座で使ってください。</p>
 <p class="small">標準設定では、ロットを攻め・標準・守りから選べます。<span class="nw">損切り</span> <span class="nw">利確</span> <span class="nw">時間帯</span> <span class="nw">曜日</span> などは、パネルで変えられます。</p>
 </section>
-<section id="s2">
-<h2><span class="no">02</span>パネルの見かた</h2>
-<p>NAGI LV5 は「ダブル EA 搭載」です。1 つの EA の中に A と B の 2 つの枠があり、それぞれ別の動きを出せます。A だけで動かすことも、A と B をまったく同じ設定にすることもできます。</p>
-<p>パネルは 12 個の箱に分かれています。箱は見出しをドラッグして、好きな場所に置けます。</p>
-<div class="tbl"><table>
-<tr><th>箱</th><th>出るもの・できること</th></tr>
-<tr><td class="k">1. 操作<br><span class="small">（HAMA NAGI LV5）</span></td><td>版・夏冬の表示、「成績」「説明」「設定」（F7）のボタン<br>OVER DRIVE 改 の切りかえ<br>A・B の稼働と停止<br>A・B それぞれの買い決済・売り決済・全決済、A・B 全部決済<br>買い・売りの「含み益ですぐ決済」</td></tr>
-<tr><td class="k">2. ロット</td><td>攻め・標準・守り・固定から選びます。固定のときは A・B のロットを入れます。次に建てるロットと、SL のときの金額の目安が出ます。</td></tr>
-<tr><td class="k">3. 反映・マイ設定</td><td>「設定を反映」「初期値に戻す」「マイ設定を保存」「マイ設定を読む」<br>「パネルの並びをはじめに戻す」</td></tr>
-<tr><td class="k">4. 損益</td><td>A・B・合計の、今の損益と今日の損益<br>今日の最大の含み益・含み損、持っているポジション、残高、累計<br>「本日リセット」で今日の数字を 0 から数えなおします。</td></tr>
-<tr><td class="k">5. 状態</td><td>A・B の RSI と線、トレンド、スプレッド、時間<br>A・B の状態（様子見・新規停止など）<br>A・B の今のロジックの数字（短く）<br>「確かめ」の行：数字がどこから来たか（F7・マイ設定・初期値）</td></tr>
-<tr><td class="k">6. エントリー</td><td>足・入る判断・入り方・RSI の期間と下限・上限・入り方の数字・あける本数・上限本数・ATR で見送る</td></tr>
-<tr><td class="k">7. トレンド</td><td>上位足の ADX（ON・足・しきい値）、エントリー足の ADX（ON・上限）、トレンド中の動き</td></tr>
-<tr><td class="k">8. 決済</td><td>決済のしかた（反対のシグナル・RSI の線・利益のときだけ）、線で決済の判断と線、トレール、持つ時間、損切りカッター、相殺</td></tr>
-<tr><td class="k">9. RSI の枠・レンジ枠</td><td>RSI の枠（オレンジ）とレンジ枠（紫）の表示、レンジ枠を抜けたときの動き</td></tr>
-<tr><td class="k">10. TP / SL</td><td>A・B の TP と SL の決め方（pips・ドル・円・RR・ATR）と数字</td></tr>
-<tr><td class="k">11. 時間帯・1 日の目標</td><td>A・B のエントリー時間と曜日、1 日の目標と上限</td></tr>
-<tr><td class="k">12. 相殺（A・B まとめて）</td><td>A・B のポジションをまとめて相殺する設定</td></tr>
-</table></div>
-<p>6〜8 の箱は、見出しの「A」「B」で見る方を切りかえます。「A の設定を B にコピー」「B の設定を A にコピー」で、A と B を同じ数字にできます。</p>
-<p>右上の案内には、稼働の状態と、A・B の RSI と状態が出ます。チャートの下の RSI の窓は、本当の目盛り（0〜100）で、下限・上限・50 の線と、建てた所の L・S の矢印が出ます。</p>
-
-<h3 class="sub">箱の動かし方</h3>
-<p>見出しのドラッグで動かす、ほかの箱にドッキングする、大きさを変える、開け閉めする、並びをはじめに戻す、などは 4 つの EA で同じです。くわしくは<a href="setup.html#panel">こちら</a>。</p>
-<p>NAGI LV5 だけのところ：</p>
-<ul>
-<li>箱が 12 個あります。はじめは 3 列に並びます（左：操作・ロット・反映・時間帯、まんなか：損益・状態・RSI の枠・TP/SL・相殺、右：エントリー・トレンド・決済）。</li>
-<li>右下の「A－」「A＋」で、箱ごとに文字の大きさを変えられます。</li>
-<li>見出しの「↺」で、その箱の数字だけを初期値に戻します。</li>
-<li>OVER DRIVE 改 が ON のあいだは、すべての箱の枠が太い紫になります。</li>
-</ul>
-
-<h3 class="sub">「設定を反映」</h3>
-<p>6〜12 の箱で数字やボタンを変えても、すぐには使われません。「設定を反映」を押すと使われます。</p>
-<ul>
-<li>まだ反映していない変更があると、「設定を反映」が濃い青になります。</li>
-<li>変更がある箱の見出しにも「反映」が出ます。</li>
-</ul>
-<p class="small">ロット・稼働・決済のボタン・「含み益ですぐ決済」は、押したときにすぐ変わります。</p>
-</section>
-<section id="s3">
-<h2><span class="no">03</span>追加の設定</h2>
-
-<h3 class="sub">含み益ですぐ決済</h3>
-<p>操作の箱の「買い：含み益ですぐ決済」「売り：含み益ですぐ決済」のボタンです。ON にした向きの A・B のポジションは、含み益（スワップ・手数料込み）が出たらすぐ決済します。ON の買いは濃い青、売りは濃い赤になります。押したときにすぐ変わります。</p>
-
-<h3 class="sub">TP / SL（1 ポジションごと）</h3>
-<p>A・B それぞれ、決め方を選んで数字を入れます。</p>
-<div class="tbl"><table>
-<tr><th>決め方</th><th>説明</th></tr>
-<tr><td class="k">pips</td><td>エントリーからの値幅（1 pip = 10 point）</td></tr>
-<tr><td class="k">ドル</td><td>エントリーからの値幅（$）</td></tr>
-<tr><td class="k">円</td><td>1 ポジションの金額</td></tr>
-<tr><td class="k">RR</td><td>SL（$）と、リスク：リワードの比を入れます。TP は SL × リワード ÷ リスクです。</td></tr>
-<tr><td class="k">ATR</td><td>ATR の何倍</td></tr>
-</table></div>
-<p class="small">TP 0 は利確なしです。初期値は SL が A $15・B $10、TP なしです。数字の右に、SL・TP の金額の目安が出ます。</p>
-
-<h3 class="sub">トレール</h3>
-<p>決済の箱で ON にします。建値から「開始 $」だけ有利になったら、「幅 $」の間をあけて SL を追いかけます。「ATR 倍」を ON にすると、開始と幅が ATR の何倍になります。初期値は OFF（開始 $10・幅 $5）です。</p>
-
-<h3 class="sub">損切りカッター</h3>
-<p>決済の箱で ON にします。N 本以上持ったら、含み損が一番大きいものから順に決済します。初期値は OFF（3 本）です。</p>
-
-<h3 class="sub">RSI の枠</h3>
-<p>RSI が下限・上限に届く値段を、チャートにオレンジの枠で出します。表示だけで、売買には使いません。初期値は ON です。</p>
-
-<h3 class="sub">レンジ枠</h3>
-<p>決めた足・本数の高値と安値で、自分のレンジをチャートに紫の枠で出します。枠の上に、足・本数・幅（$）が出ます。抜けたときの動きを組み合わせて使えます。</p>
-<div class="tbl"><table>
-<tr><th>項目</th><th>初期値</th><th>選べるもの</th></tr>
-<tr><td class="k">レンジ枠</td><td>OFF</td><td>ON で枠を出します。</td></tr>
-<tr><td class="k">足・本数</td><td>M1・30 本</td><td>M1〜D1、本数は 2 以上</td></tr>
-<tr><td class="k">抜けたら入る</td><td>そのまま</td><td>そのまま／止める（枠の中に戻ったら再開）／抜けた方向（上に抜けたら買いだけ）／逆方向（上に抜けたら売りだけ）</td></tr>
-<tr><td class="k">抜けたら決済</td><td>しない</td><td>しない／全部／逆向きだけ／抜けた向き／利益だけ／損だけ</td></tr>
-<tr><td class="k">決済の対象</td><td>A・B</td><td>A・B／A だけ／B だけ</td></tr>
-<tr><td class="k">抜けたら建てる</td><td>しない</td><td>しない／抜けた方向／逆方向。A・B のどちらのロジックで建てるかも選びます。</td></tr>
-<tr><td class="k">止める分</td><td>0（なし）</td><td>抜けたら、何分のあいだ新しく入らないか</td></tr>
-<tr><td class="k">外のロット ×</td><td>1（そのまま）</td><td>枠の外にいるあいだのロットの倍率</td></tr>
-<tr><td class="k">そのほか</td><td>OFF</td><td>中に戻ったら決済／抜けたら知らせる（MT5 のアラート）</td></tr>
-<tr><td class="k">抜けの判定</td><td>触れたら</td><td>触れたら／確定足</td></tr>
-</table></div>
-
-<h3 class="sub">時間帯</h3>
-<p>A・B それぞれ、エントリー時間（日本時間 9〜15・8〜17・24 時間・個別）と曜日を選びます。初期値は 8〜17、月〜金です。時間外は新規だけを止めます。決済はいつでもします。個別のときの時間は、設定画面（F7）で入れます。</p>
-
-<h3 class="sub">1 日の目標・上限</h3>
-<p>A・B 合計の今日の損益（確定＋含み）で見ます。</p>
-<ul>
-<li>目標：この金額以上になったら、全部決済して、今日は新しく入りません。</li>
-<li>上限：マイナスこの金額以下になったら、全部決済して、今日は新しく入りません。</li>
-</ul>
-<p class="small">次の 1 日の区切り（日本時間 9:00）から、また動きます。初期値はどちらも OFF（10,000 円）です。</p>
-
-<h3 class="sub">相殺（A・B まとめて）</h3>
-<div class="tbl"><table>
-<tr><th>項目</th><th>初期値</th><th>説明</th></tr>
-<tr><td class="k">相殺</td><td>OFF（1,000 円）</td><td>対象のポジションの合計（スワップ込み）が、この金額以上になったら、まとめて決済します。</td></tr>
-<tr><td class="k">向き</td><td>全部</td><td>全部／買いだけ／売りだけ／両建てのとき</td></tr>
-<tr><td class="k">対象</td><td>A・B まとめて</td><td>A・B まとめて／A だけ／B だけ／A と B 別々</td></tr>
-<tr><td class="k">含み損を少しずつ</td><td>OFF（500 円）</td><td>含み益がこの金額以上のポジションが出たら、それと一緒に、一番の含み損を、合計がプラスになる量だけ一部決済します。</td></tr>
-</table></div>
-
-<h3 class="sub">保存と初期値</h3>
-<ul>
-<li>「マイ設定」の保存と読み込みには、ロジックの数字と追加の設定も入ります。</li>
-<li>「初期値に戻す」を押すと、ロジックの数字も初期値に戻ります。箱ごとに戻すときは、見出しの「↺」です。</li>
-<li>F7 で数字を変えると、F7 の数字で動きます。</li>
-</ul>
-<p class="small">保存のしかたは、くわしくは<a href="setup.html">こちら</a>。</p>
-</section>
-<section id="s4">
-<h2><span class="no">04</span>ロットの決まり方</h2>
-<p>ロットは、残高に合わせて自動で決まります。</p>
-<p class="small">口座の1ロットの量に、自動で合わせます。</p>
-<div class="tbl"><table>
-<tr><th>ボタン</th><th>量</th><th>残高が増えたら</th></tr>
-<tr><td class="k">攻め</td><td>標準の2倍</td><td>量も増える（複利）</td></tr>
-<tr><td class="k">標準（初期値）</td><td>残高に合わせて計算</td><td>量も増える（複利）</td></tr>
-<tr><td class="k">守り</td><td>標準の3分の2</td><td>量も増える（複利）</td></tr>
-<tr><td class="k">固定</td><td>固定A・固定Bに入れたロット</td><td>変わらない</td></tr>
-</table></div>
-<div class="items">
-<div class="it"><h4><span class="nw">攻め</span> <span class="nw">標準</span> <span class="nw">守り</span></h4>
-<p>毎回、今の残高から量を計算します。</p>
-<p>残高が増えると量も増え、減ると量も減ります。</p></div>
-<div class="it"><h4>固定</h4>
-<p>残高に関係なく、固定A・固定Bに入れた量で入ります。</p>
-<p>入れる数字は、ミニ口座（1ロット＝1オンス）の基準です。</p>
-<span class="dflt">初期値：A 0.05／B 0.05</span>
-<p class="memo">※ スタンダード口座（1ロット＝100オンス）では、自動で1/100にします（例：0.05 → 0.0005ロット）。</p></div>
-</div>
-<p class="small">口座の種類とロットについて、くわしくは<a href="https://hamanea.github.io/setup.html#lot">こちら</a></p>
-</section>
-<section id="s5">
-<h2><span class="no">05</span>初期値</h2>
-<div class="tbl"><table>
-<tr><th>項目</th><th>A</th><th>B</th></tr>
-<tr><td class="k">足・入る判断</td><td>M15・確定足</td><td>H1・確定足</td></tr>
-<tr><td class="k">入り方</td><td>戻ったら</td><td>ダイバージェンス（N 20）</td></tr>
-<tr><td class="k">RSI（期間・下限・上限）</td><td>14・25・75</td><td>14・30・70</td></tr>
-<tr><td class="k">上位足の ADX</td><td>ON・H1・25</td><td>ON・D1・25</td></tr>
-<tr><td class="k">トレンド中</td><td colspan="2">止める</td></tr>
-<tr><td class="k">あける本数・上限本数</td><td colspan="2">3 本・4 本</td></tr>
-<tr><td class="k">決済</td><td colspan="2">反対のシグナル・RSI の線 50（確定足）</td></tr>
-<tr><td class="k">SL・TP</td><td>$15・なし</td><td>$10・なし</td></tr>
-<tr><td class="k">ロット</td><td colspan="2">標準（固定のときは A・B 0.05）</td></tr>
-<tr><td class="k">時間帯</td><td colspan="2">日本時間 8〜17・月〜金</td></tr>
-<tr><td class="k">OVER DRIVE 改</td><td colspan="2">OFF</td></tr>
-<tr><td class="k">RSI の枠</td><td colspan="2">ON</td></tr>
-<tr><td class="k">そのほか<br><span class="small">（トレール・損切りカッター・ATR・レンジ枠・含み益ですぐ決済・1 日の目標と上限・相殺）</span></td><td colspan="2">OFF</td></tr>
-</table></div>
-<p class="small">固定ロットはミニ口座の基準です。スタンダード口座では、自動で 1/100 になります。</p>
-
-<h3 class="sub">テスターで試す</h3>
-<p>NAGI LV5 は、そのままストラテジーテスターで動きます。ロジックの数字は、テスターの「パラメーター」で変えられます（「OVER DRIVE 改」を ON にします）。</p>
-</section>
-<div class="part odp" id="part2"><span class="pn">PART 2</span><b>OVER DRIVE 改</b><small>ON にしたときの改造機体</small></div>
-<section class="od" aria-label="OVER DRIVE 改">   <!-- OVER DRIVE 改（なおちゃん 11-27「インパクトありで強調して、あたしは好きにの画像」） -->
+<section class="od" id="od" aria-label="OVER DRIVE 改">   <!-- OVER DRIVE 改（なおちゃん 11-27「インパクトありで強調して、あたしは好きにの画像」） -->
 <div class="od-body">
 <p class="od-tag">HAMA NAGI LV5 だけの機体</p>
 <h2 class="od-title"><span>OVER DRIVE</span><b>改</b></h2>
@@ -724,156 +552,23 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
 <div class="note"><b>OVER DRIVE 改では、ロジックの数字に決まりがありません。</b>1 日の上限ははじめ OFF です。損切り（SL）の数字と、資金の管理は、ご自身で決めてください。</div>
 <div class="say"><p><b>なぎ</b>ブレーキ？ とっくに外したよ。……それで、けんかになったんだけどね。</p></div>
 <div class="say"><p><b>なぎ</b>あたしの乗りこなし方？ ……教えるわけないでしょ。それは、あたしだけが知ってればいいの。あんたは、あんたの乗り方を見つけて。</p></div>
-<section id="s6">
-<h2><span class="no">06</span>OVER DRIVE 改</h2>
-<p>NAGI LV5 は、はじめから「OVER DRIVE 改」を積んだ機体です。ロジックの数字も、止めるしくみも、すべて自分で決められます。</p>
-<div class="tbl"><table>
-<tr><th></th><th>OFF（標準設定）<br><span class="small">はじめはこちら</span></th><th>ON（改造機体）</th></tr>
-<tr><td class="k">ボタン</td><td>白</td><td>紫。箱の枠と右上の札も紫</td></tr>
-<tr><td class="k">ロジックの数字</td><td>初期値で固定（変えられない）</td><td>自分で決める</td></tr>
-<tr><td class="k">「OVER DRIVE 改 対応」の箱<br><span class="small">（エントリー・トレンド・決済）</span></td><td>数字はグレーで、変えられません。上限本数もです。</td><td>変えられます</td></tr>
-<tr><td class="k">ロット</td><td>攻め・標準・守り・固定</td><td>固定ロットだけ<br><span class="small">（攻め・標準・守りは、ロジックが崩れるため使えません）</span></td></tr>
-<tr><td class="k">それ以外の箱<br><span class="small">（TP/SL・RSI の枠・レンジ枠・時間帯・1 日の目標・相殺）</span></td><td colspan="2">どちらでも変えられます</td></tr>
-</table></div>
+<style>h2 .no { white-space: nowrap; flex-shrink: 0; }</style>
+<section id="s2">
+<h2><span class="no">02</span>OVER DRIVE 改でできること</h2>
 <ul>
-<li>ON から OFF にすると、ロジックは初期値に、ロットは ON にする前の決め方に戻ります。</li>
-<li>自分の数字は取っておきます。もう一度 ON にすると、その数字で動きます。</li>
+<li><b>OFF（標準設定）</b>：学園のころのロジックで飛びます。ロジックの数字は初期値のままで、ロットは攻め・標準・守りから選べます。</li>
+<li><b style="color:#b98cf0">ON（改造機体）</b>：ロジックの数字を、ぜんぶ自分で決めて飛びます。ロットは固定ロットだけです。</li>
+<li>自分で決めた数字は取っておけます。OFF にしても、もう一度 ON にすると、その数字で動きます。</li>
 <li>切りかえるときは、確かめの画面が出ます。</li>
-<li>テスターで F7 のロジックの数字を試すときは、F7 の「OVER DRIVE 改」を ON にします。</li>
 </ul>
+<div class="note"><b>くわしい使い方の説明は、いま準備中です。</b>パネルの見かた・設定の項目などは、ご利用いただけるようになったときにお知らせします。</div>
 </section>
-<section id="s7">
-<h2><span class="no">07</span>ロジックの項目</h2>
-<p>入り方・トレンドの見分け方・決済のしかたは、ぜんぶ自分で決めます。パネルの「エントリー」「トレンド」「決済」の箱か、設定画面（F7）の「A のロジック」「B のロジック」で変えます。A と B は別々に決められます。</p>
-<div class="oneline"><b>完全自由設計です。</b>数字の範囲の決まりや、危ない組み合わせのお知らせはありません。証拠金の守り・スプレッドの上限・指標停止もありません。1 日の上限・損切りカッターなどの止めるしくみは、はじめは OFF です。どう動かすかは、ご自身で決めてください。</div>
-<p class="small">初期値は、ごく一般的な数字です。勝ちやすい数字ではありません。</p>
-
-<h3 class="sub">足と判断のタイミング</h3>
-<div class="tbl"><table>
-<tr><th>項目</th><th>初期値</th><th>説明</th></tr>
-<tr><td class="k">エントリーの時間足</td><td>A：M15<br>B：H1</td><td>どの足の RSI で入るかを決めます。M1・M5・M15・M30・H1・H4・D1 から選びます。</td></tr>
-<tr><td class="k">入る判断</td><td>確定足</td><td>確定足：エントリー足が確定したとき<br>毎 M1：足の途中でも、M1 が確定するたび<br>毎 M5：足の途中でも、M5 が確定するたび（M5 より長い足のときだけ）<br>毎ティック：値が動くたび</td></tr>
-</table></div>
-
-<h3 class="sub">RSI の線</h3>
-<div class="tbl"><table>
-<tr><th>項目</th><th>初期値</th><th>説明</th></tr>
-<tr><td class="k">RSI の期間</td><td>14</td><td>何本の足で RSI を出すかです。短いほど、よく動きます。</td></tr>
-<tr><td class="k">RSI の下限・上限</td><td>A：25・75<br>B：30・70</td><td>下限より下を「売られすぎ」、上限より上を「買われすぎ」と見ます。</td></tr>
-<tr><td class="k">水準を自動で決める<br><span class="small">（F7）</span></td><td>0（使わない）</td><td>使うときは、見る本数を入れます。直前のその本数の RSI から、下限と上限の線を自動で引きます。このときは上の下限・上限は使いません。</td></tr>
-<tr><td class="k">自動の水準の割合<br><span class="small">（F7）</span></td><td>10%</td><td>自動のとき、RSI の下から何 %・上から何 % のところに線を引くかです。</td></tr>
-</table></div>
-
-<h3 class="sub">入り方</h3>
-<p>7 つから選びます。売りは、買いの上下を反対にした形です。</p>
-<div class="tbl"><table>
-<tr><th>入り方</th><th>買いのとき</th></tr>
-<tr><td class="k">触れたら<br><span class="small">（F7 では「超えたら」）</span></td><td>RSI が下限より下になったら</td></tr>
-<tr><td class="k">戻ったら<br><span class="small">（A の初期値）</span></td><td>RSI が下限より下から、下限の上に戻したら</td></tr>
-<tr><td class="k">フック</td><td>売られすぎの中で、RSI が上向きに変わったら</td></tr>
-<tr><td class="k">滞在後の戻り</td><td>N 本以上、売られすぎの中にいてから戻ったら</td></tr>
-<tr><td class="k">ダイバージェンス<br><span class="small">（B の初期値）</span></td><td>価格は直前 N 本の安値を下に抜けたのに、RSI は前より上のとき</td></tr>
-<tr><td class="k">ダブルボトム</td><td>戻したとき、直前 N 本の中にも、もう 1 回戻しがあったら</td></tr>
-<tr><td class="k">RSI(2) 併用</td><td>短い RSI が X より下で、ふつうの RSI も下限より下のとき</td></tr>
-</table></div>
-<div class="tbl"><table>
-<tr><th>項目</th><th>初期値</th><th>説明</th></tr>
-<tr><td class="k">入り方の本数 N</td><td>20</td><td>滞在後の戻り・ダイバージェンス・ダブルボトムで、何本の足を見るかです。</td></tr>
-<tr><td class="k">RSI(2) 併用のしきい値 X</td><td>10</td><td>RSI(2) 併用で使う線です。売りは 100−X より上を見ます。</td></tr>
-<tr><td class="k">ダイバージェンスの RSI の差</td><td>0</td><td>RSI が前より最低どれだけ上か（売りは下か）です。0 なら、少しでも上なら OK。</td></tr>
-<tr><td class="k">短い RSI の期間<br><span class="small">（A・B 共通・F7）</span></td><td>2</td><td>RSI(2) 併用で使う、短い RSI の期間です。</td></tr>
-</table></div>
-<p class="small">入り方「触れたら」と入る判断「毎ティック」を選ぶと、RSI が線に触れたらすぐ入ります。</p>
-
-<h3 class="sub">間をあける・上限本数・ATR</h3>
-<div class="tbl"><table>
-<tr><th>項目</th><th>初期値</th><th>説明</th></tr>
-<tr><td class="k">建てたあと あける本数</td><td>3</td><td>1 本建てたあと、次に入るまで何本の足をあけるかです。</td></tr>
-<tr><td class="k">上限本数</td><td>4</td><td>A・B それぞれ、同時に持てるポジションの数です。</td></tr>
-<tr><td class="k">ATR で見送る</td><td>OFF</td><td>ON にすると、ATR（エントリー足の値動きの大きさ）が下限〜上限の外のとき、新しく入りません。0 はその側なしです。</td></tr>
-<tr><td class="k">ATR の期間</td><td>14</td><td>ATR を出す足の本数です。</td></tr>
-</table></div>
-
-<h3 class="sub">トレンドの見分け方</h3>
-<p>ADX という「トレンドの強さ」の数で見分けます。</p>
-<div class="tbl"><table>
-<tr><th>項目</th><th>初期値</th><th>説明</th></tr>
-<tr><td class="k">上位足の ADX でトレンドを見る</td><td>ON</td><td>上位足の ADX がしきい値以上なら「トレンド中」です。</td></tr>
-<tr><td class="k">上位足</td><td>A：H1<br>B：D1</td><td>M1〜D1 から選びます。</td></tr>
-<tr><td class="k">上位足の ADX のしきい値</td><td>25</td><td>期間は 14 です（F7 で変更）。</td></tr>
-<tr><td class="k">エントリー足の ADX で止める</td><td>OFF</td><td>ON にすると、エントリー足の ADX が上限以上のとき、新しく入りません。</td></tr>
-<tr><td class="k">ADX の上限</td><td>25</td><td>期間は 14 です（F7 で変更）。</td></tr>
-<tr><td class="k">トレンド中の動き</td><td>止める</td><td>止める：新しく入らない<br>逆転：シグナルと反対に入る<br>逆転（順方向）：逆転した向きがトレンドと同じときだけ入る<br>順方向だけ：トレンドと同じ向きのシグナルだけ入る</td></tr>
-</table></div>
-
-<h3 class="sub">決済</h3>
-<div class="tbl"><table>
-<tr><th>項目</th><th>初期値</th><th>説明</th></tr>
-<tr><td class="k">反対のシグナルで決済</td><td>ON</td><td>反対向きのシグナルが出たら決済します。</td></tr>
-<tr><td class="k">RSI の線で決済</td><td>ON</td><td>RSI が決済の線まで戻ったら決済します。</td></tr>
-<tr><td class="k">決済の線</td><td>50</td><td>買いは RSI がこの数以上、売りは 100 からこの数を引いた数以下で決済します。</td></tr>
-<tr><td class="k">線で決済の判断</td><td>確定足</td><td>確定足：足が確定したときの RSI で決済<br>触れたら：値が動くたびに見て、線に触れたらすぐ決済</td></tr>
-<tr><td class="k">利益のときだけ</td><td>OFF</td><td>ON にすると、上の 2 つの決済は利益が出ているときだけにします。</td></tr>
-<tr><td class="k">持つ時間の上限</td><td>0（なし）</td><td>入ってから何分たったら決済するかです。</td></tr>
-<tr><td class="k">相殺</td><td>なし</td><td>なし<br>利益を残す：一番利益のポジションを残して、ほかを相殺<br>含み損と：含み益の全部と、一番含み損の 1 本で相殺<br>全体で：全体の合計で決済</td></tr>
-<tr><td class="k">相殺の目安</td><td>$3</td><td>相殺するときの利益の目安です（$／1oz あたり）。</td></tr>
-<tr><td class="k">欧州対策<br><span class="small">（F7）</span></td><td>なし</td><td>「開始時刻に持っていたら全決済」にすると、決めた時刻（初期値 日本時間 夏 16:00・冬 17:00）に持っているポジションを全部決済します。</td></tr>
-</table></div>
-<p class="small">トレール・損切りカッターは、次の章にあります。</p>
-
-<h3 class="sub">動かない数字</h3>
-<p>範囲の決まりはありません。EA が計算できない数字（RSI の期間 0 など）のときだけ、そのロジックは新しく入りません。パネルの「確かめ」の行に「○○では動きません」と出ます。持っているポジションの決済・損切りは続けます。</p>
-</section>
-<div class="say"><p><b>なぎ</b>M1 でも、毎ティックでも、あたしは好きにやるけど。……まねはしないでね。ムチャな数字は、すぐに売買がふえて、損もふえやすいから。はじめは、テスターかデモ口座でためしてからにして。</p></div>
-<div class="part cmn" id="part3"><span class="pn">PART 3</span><b>はじめ方・ライセンス</b><small>標準設定・OVER DRIVE 改 共通</small></div>
-<section id="s8">
-<h2><span class="no">08</span>はじめ方とよくある質問</h2>
-<ol class="steps">
-<li><div>EA（HAMA_NAGI_LV5）を、MT5のMQL5\Expertsに入れます。</div></li>
-<li><div>ゴールドのチャートにEAを載せます。どの時間足でも大丈夫です。</div></li>
-<li><div>「共通」タブで、「アルゴリズム取引を許可」と「DLLの使用を許可」にチェックを入れます。</div></li>
-<li><div>「パラメーター」タブの一番上の「ライセンス」に、リアル用のライセンスキーを入れます（9章）。</div></li>
-<li><div>A・B のロジックの数字を決めて「OK」を押します（あとから、パネルの「ロジックの設定」でも変えられます）。</div></li>
-</ol>
-<h3 class="sub">よくある質問</h3>
-<dl class="faq">
-<div><dt>「○○では動きません」と出て入りません</dt><dd>計算できない数字が入っています。出ている項目の数字を、F7 かパネルの「ロジックの設定」で直してください。</dd></div>
-<div><dt>テスターで使えますか</dt><dd>はい。入れた数字のまま動き、最適化もできます。</dd></div>
-<div><dt>なみの機体と同時に使えますか</dt><dd>同じ口座・同じ銘柄では使えません（新しいエントリーを止めます）。</dd></div>
-<div><dt>「ライセンス: …」と出て入りません</dt><dd>ライセンスが確かめられていません。くわしくは<a href="https://hamanea.github.io/license.html">こちら</a></dd></div>
-</dl>
-<div class="brake face"><div class="pic"><img src="img/chara/nagi_angry.webp?v=20261126" alt="にらむなぎ" loading="lazy"></div>
-<div><q><b>はぁ？</b>なみの機体と、同じ口座で飛ぶ？<br>……それだけは、ぜったいイヤ。</q><p>同じシリーズの EA（なみの機体 LV.1・LV.2）と、同じ口座・同じ銘柄では、いっしょに動きません。</p></div></div>
-</section>
-
-<section id="s9">
-<h2><span class="no">09</span>ライセンス</h2>
-<div class="hama-lic">
-  <p>この EA は、リアル用のライセンスキーで動きます。デモ版・デモ用キーはありません（リアル用キーは、デモ口座でも使えます）。入れ方は、すべての HAMA の EA で同じです。</p>
-  <div class="hama-lic-step"><b>1. 確認の準備をする（どちらか 1 つ）</b><br>
-    ① EA の設定画面（F7）の「共通」タブで、「DLL の使用を許可する」にチェックを入れる<br>
-    ② MT5 の「ツール → オプション → エキスパートアドバイザー」で、WebRequest を許可する URL に、次の 2 つを追加する<br>
-    <code>https://script.google.com</code><br>
-    <code>https://script.googleusercontent.com</code></div>
-  <div class="hama-lic-step"><b>2. キーを入れる</b><br>
-    EA の設定画面（F7）の「パラメーターの入力」のいちばん上、「ライセンスキー」にキーを入れて「OK」を押します。</div>
-  <div class="hama-lic-step"><b>3. パネルで確かめる</b><br>
-    パネルの状態の行に「ライセンス OK」と出れば、準備完了です。</div>
-  <p>ライセンスについて、くわしくは<a href="https://hamanea.github.io/license.html">こちら</a></p>
-</div>
-<style>
-.hama-lic .hama-lic-step { margin: 10px 0; padding: 10px 14px; border-left: 3px solid currentColor; border-radius: 0 8px 8px 0; background: rgba(127,127,127,.08); line-height: 1.9; }
-.hama-lic code { word-break: break-all; }
-.hama-lic .hama-lic-note { opacity: .8; font-size: .92em; }
-</style>
-</section>
-
 <section id="s10">
-<h2><span class="no">10</span>免責事項</h2>
+<h2><span class="no">03</span>免責事項</h2>
 <ul>
 <li><b>本ソフトは投資助言ではありません。売買の判断・設定・資金の管理は、ご自身の責任で行ってください。</b></li>
 <li>この EA は、ロジックの数字をご自身で決めるものです。どの数字にしても、利益を約束するものではありません。</li>
-<li>この EA には、1日の損失上限などの、自動で止めるしくみはありません。損切りの数字と資金の管理は、ご自身で行ってください。</li>
+<li>1 日の損失上限は、はじめは OFF です。損切りの数字と資金の管理は、ご自身で行ってください。</li>
 <li>過去の成績は、これからの利益を約束するものではありません。</li>
 <li>相場の急な動き、スプレッドの広がり、通信やサーバーの不具合などにより、説明どおりに動かないことや、損失が出ることがあります。</li>
 <li>本ソフトを使って生じた損失について、販売元は責任を負いません。</li>
