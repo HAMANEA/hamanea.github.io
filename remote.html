@@ -32,6 +32,7 @@ button{cursor:pointer}
 .top.stick .back{padding:8px 14px 8px 0;font-size:15px;font-weight:700;color:var(--tx)}
 .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.08em;color:var(--tx);text-decoration:none}
 .logo img{width:26px;height:26px}
+.logo .lgsub{margin-left:-2px;font-weight:400;letter-spacing:.14em;color:var(--sub);font-size:.86em}   /* 12-03 なおちゃん「HAMA の後に英語でリモート」 */
 :root[data-theme="light"] .logo img{filter:invert(1)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo img{filter:invert(1)}}
 .ibtn{background:transparent;border:1px solid var(--line);color:var(--tx);border-radius:10px;min-width:38px;height:34px;padding:0 8px;position:relative}
@@ -210,7 +211,7 @@ h2{font-size:15px;margin:2px 0 8px}
 <!-- ログイン -->
 <!-- パスコードのロック（12-03 なおちゃん「口座に関わる事だからセキュリティないとこわい」）。数字はこのスマホだけに、元に戻せない形で覚える -->
 <div class="scr" id="lock">
-<div class="top"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA</span></div>
+<div class="top"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA<span class="lgsub">REMOTE</span></span></div>
 <div class="card">
 <h2>パスコード</h2>
 <div class="lbl" id="lkmsg">パスコードを入れてください</div>
@@ -222,7 +223,7 @@ h2{font-size:15px;margin:2px 0 8px}
 </div>
 
 <div class="scr" id="login">
-<div class="top"><a class="logo" href="index.html"><img src="img/hama_logo.svg" alt="">HAMA</a><button class="ibtn ml" data-theme-btn title="表示モード">◐</button></div>
+<div class="top"><a class="logo" href="index.html"><img src="img/hama_logo.svg" alt="">HAMA<span class="lgsub">REMOTE</span></a><button class="ibtn ml" data-theme-btn title="表示モード">◐</button></div>
 <div class="card">
 <h2>EA のようすと設定</h2>
 <div class="lbl">ライセンスキー（お持ちのどれか 1 つ）</div>
@@ -253,7 +254,7 @@ h2{font-size:15px;margin:2px 0 8px}
 
 <!-- パスワードを決める（メールのリンクから） -->
 <div class="scr" id="setpw">
-<div class="top"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA</span></div>
+<div class="top"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA<span class="lgsub">REMOTE</span></span></div>
 <div class="card">
 <h2>パスワードを決める</h2>
 <div class="lbl">新しいパスワード</div>
@@ -275,7 +276,7 @@ h2{font-size:15px;margin:2px 0 8px}
 
 <!-- 一覧 -->
 <div class="scr" id="home">
-<div class="top stick"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA</span>
+<div class="top stick"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA<span class="lgsub">REMOTE</span></span>
 <button class="ibtn ml menubtn" id="menubtn" title="メニュー" aria-label="メニュー"><span></span><span></span><span></span></button></div>
 <div class="acctitle" id="acctitle"></div>
 <div class="accs" id="accchips"></div>
@@ -372,7 +373,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261203f';
+const PAGE_VER = '20261203g';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
