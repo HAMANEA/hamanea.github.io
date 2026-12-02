@@ -501,8 +501,13 @@ header.top .waveart, header.top img { display: none !important; }
 </div>
 
 <style>
-.gate{max-width:560px;margin:8px auto 40px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 24px 22px}
+.gate{max-width:560px;margin:48px auto 56px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 24px 22px}
 .gate h2{font-size:22px;margin:0 0 6px}
+/* 12-02 なおちゃん「ライセンス入れるところが上部窮屈」: 上の文とのあいだと、箱の中の上に余白 */
+.gate{padding:34px 30px 30px!important}
+.gate h2{margin:0 0 12px}
+.gate .sub{margin-bottom:22px}
+@media (max-width:640px){.gate{margin:32px auto 40px;padding:26px 20px 24px!important}}
 .gate .sub{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.7}
 .gate label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 .gate input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
