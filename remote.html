@@ -66,6 +66,12 @@ button{cursor:pointer}
 .accs .as.sv{font-size:11px;letter-spacing:.02em;word-break:break-all}
 .accs .ab{text-align:right;font-weight:700;font-size:14px;white-space:nowrap}
 .accs .ab .bad{display:block;font-size:11px;color:var(--red);font-weight:400}
+/* 12-03 なおちゃん「口座が沢山あると縦スクロールがながい」→ 口座は 1 行だけ出し、押すと一覧（下から出る）で選ぶ */
+.accs button.accsel{grid-template-columns:1fr auto 14px;color:var(--tx)}
+.accs button.accsel .sw2{font-size:12px;color:var(--sub);text-align:right;white-space:nowrap}
+.accs button.accsel .sw2 .bad{display:block;color:var(--red)}
+.accsheet{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom));right:max(12px,calc((100vw - 460px) / 2 + 12px));width:min(436px,calc(100vw - 24px))!important}
+.accsheet .accs{margin:6px 0 4px;max-height:60vh;overflow-y:auto;overscroll-behavior:contain}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 .tabbar[hidden]{display:none}
 .tabbar button{flex:1;max-width:150px;background:transparent;border:0;border-radius:10px;color:var(--sub);font-size:12px;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
@@ -295,6 +301,15 @@ h2{font-size:15px;margin:2px 0 8px}
 <button class="bell" id="tonotice"><b>🔔<em id="badge" hidden></em></b>お知らせ</button>
 </nav>
 
+<!-- 口座を選ぶ（下から出る） -->
+<div class="menu" id="accmenu" hidden>
+<div class="mback" data-aclose></div>
+<div class="msheet accsheet">
+<div class="mhead"><b>口座を選ぶ</b><button class="mx" data-aclose aria-label="閉じる">✕</button></div>
+<div class="accs" id="accall"></div>
+</div>
+</div>
+
 <!-- メニュー -->
 <div class="menu" id="menu" hidden>
 <div class="mback" data-close></div>
@@ -357,7 +372,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261203e';
+const PAGE_VER = '20261203f';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -497,6 +512,8 @@ $('pgo').onclick = async () => {
   finally { checkPw(); }
 };
 // メニュー
+function accMenu(open) { $('accmenu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); }
+document.querySelectorAll('#accmenu [data-aclose]').forEach(b => b.onclick = () => accMenu(false));
 function menu(open) { $('menu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); if (open) { paintPin(); paintTheme(); paintHide(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
 function paintHide() {
   const box = $('acclist'); if (!box) return;
@@ -633,10 +650,16 @@ function renderHome() {
   const accs = accounts(), ids = Object.keys(accs);
   if (!accSel || ids.indexOf(accSel) < 0) accSel = ids[0] || null;
   const kind = cur === 'real' ? 'リアル口座' : 'デモ口座';
-  $('acctitle').innerHTML = `<b>${kind}</b>` + (ids.length > 1 ? `${ids.length} つの口座で動いています。見たい口座を選んでください` : '');
-  $('accchips').innerHTML = ids.length > 1 ? ids.map(a => { const g = accs[a], l = g.reduce((x, y) => (y.s && y.s.t || 0) > (x.s && x.s.t || 0) ? y : x, g[0]).s || {}, nb = g.filter(u => !u.old && status(u)[0] === 'bad').length;
-    return `<button data-a="${a}" class="${a === accSel ? 'on' : ''}"><span class="rd"></span><span><div class="an">口座 ****${a.slice(-4)}</div>${srvOf(g) ? `<div class="as sv">${esc(srvOf(g))}</div>` : ''}<div class="as">EA ${g.length} つ ・ ${ago(Math.max(...g.map(u => u.seen || 0)))}</div></span><span class="ab">${plain(l.bal, l.cur)}${nb ? `<span class="bad">⚠ 要確認 ${nb}</span>` : ''}</span></button>`; }).join('') : '';
-  $('accchips').querySelectorAll('button').forEach(b => b.onclick = () => { accSel = b.dataset.a; renderHome(); });
+  $('acctitle').innerHTML = `<b>${kind}</b>` + '';
+  const accRow = a => { const g = accs[a], l = g.reduce((x, y) => (y.s && y.s.t || 0) > (x.s && x.s.t || 0) ? y : x, g[0]).s || {}, nb = g.filter(u => !u.old && status(u)[0] === 'bad').length;
+    return `<button data-a="${a}" class="${a === accSel ? 'on' : ''}"><span class="rd"></span><span><div class="an">口座 ****${a.slice(-4)}</div>${srvOf(g) ? `<div class="as sv">${esc(srvOf(g))}</div>` : ''}<div class="as">EA ${g.length} つ ・ ${ago(Math.max(...g.map(u => u.seen || 0)))}</div></span><span class="ab">${plain(l.bal, l.cur)}${nb ? `<span class="bad">⚠ 要確認 ${nb}</span>` : ''}</span></button>`; };
+  if (ids.length > 1) {
+    const g = accs[accSel], l = g.reduce((x, y) => (y.s && y.s.t || 0) > (x.s && x.s.t || 0) ? y : x, g[0]).s || {};
+    const otherBad = ids.filter(a => a !== accSel).reduce((n, a) => n + accs[a].filter(u => !u.old && status(u)[0] === 'bad').length, 0);
+    $('accchips').innerHTML = `<button class="accsel" id="accopen"><span><div class="an">口座 ****${accSel.slice(-4)}</div>${srvOf(g) ? `<div class="as sv">${esc(srvOf(g))}</div>` : ''}<div class="as">${plain(l.bal, l.cur)}</div></span>`
+      + `<span class="sw2">${ids.length} 口座から選ぶ${otherBad ? `<span class="bad">⚠ ほかの口座 ${otherBad}</span>` : ''}</span><span class="ch">›</span></button>`;
+    $('accopen').onclick = () => { $('accall').innerHTML = ids.map(accRow).join(''); $('accall').querySelectorAll('button').forEach(b => b.onclick = () => { accSel = b.dataset.a; accMenu(false); renderHome(); window.scrollTo(0, 0); }); accMenu(true); };
+  } else $('accchips').innerHTML = '';
   const all = accSel ? accs[accSel] : [], us = all.filter(u => !u.old), olds = all.filter(u => u.old);
   if (!us.length && !olds.length) {
     $('accname').textContent = ''; $('alerts').innerHTML = ''; $('sumcard').hidden = true;
