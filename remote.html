@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/hama_icon_192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="img/hama_icon_512.png">
 <meta name="apple-mobile-web-app-title" content="HAMA">
+<link rel="manifest" href="remote.webmanifest">
 <title>HAMA REMOTE</title>
 <style>
 :root{--bg:#0b0c0e;--page:#050506;--card:#141518;--line:#2a2c31;--tx:#ececee;--sub:#a2a5ab;--inv:#0b0c0e;--btn:#f2f3f5;--plus:#9cc8ff;--minus:#ffa6a0;--tre:#e6c766;--nami:#7fd3ff;--mado:#7fdca2;--red:#ff7d75;--ok:#7fdca2;--wait:#e6c766;--alertbg:rgba(255,125,117,.08);--alertln:#5a2f2d;--alerttx:#ffd1cd}
@@ -32,6 +33,18 @@ button{cursor:pointer}
 .top.stick .back{padding:8px 14px 8px 0;font-size:15px;font-weight:700;color:var(--tx)}
 .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.08em;color:var(--tx);text-decoration:none}
 .logo img{width:26px;height:26px}
+.helpbtn{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;text-decoration:none;color:var(--tx)}   /* 12-03 なおちゃん「三本線の左に説明ボタン」 */
+/* 12-03 なおちゃん「ホーム画面に追加がなかなかわかんない人おおい」→ まだ追加していない人だけに札を出す */
+.a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--tx)}
+.a2hs img{width:30px;height:30px;border-radius:7px;flex:none}
+.a2hs .t{flex:1;line-height:1.5}.a2hs .t small{display:block;color:var(--sub);font-size:11.5px}
+.a2hs .go2{flex:none;font:inherit;font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:9px;border:0;background:var(--btn);color:var(--inv)}
+.a2hs .x{flex:none;background:none;border:0;color:var(--sub);font-size:15px;padding:2px 4px}
+.hsteps{margin:6px 0 4px;padding:0;list-style:none;counter-reset:hs}
+.hsteps li{counter-increment:hs;position:relative;padding:9px 0 9px 34px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}
+.hsteps li:last-child{border-bottom:0}
+.hsteps li::before{content:counter(hs);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:var(--btn);color:var(--inv);font-size:13px;font-weight:700;text-align:center;line-height:24px}
+.hsteps .ic{display:inline-block;vertical-align:-4px;margin:0 2px}
 .logo .lgsub{margin-left:-2px;font-weight:400;letter-spacing:.14em;color:var(--sub);font-size:.86em}   /* 12-03 なおちゃん「HAMA の後に英語でリモート」「間に EA 入れて」 */
 :root[data-theme="light"] .logo img{filter:invert(1)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo img{filter:invert(1)}}
@@ -236,6 +249,7 @@ h2{font-size:15px;margin:2px 0 8px}
 <button class="go" id="lgo">ログイン</button>
 <p class="small">同じメールアドレスで登録したキー（リアル・デモ）が、まとめて表示されます。</p>
 <p class="small"><button class="link" id="tofirst">はじめての方・パスワードを忘れた方</button></p>
+<p class="small"><a class="link" href="app.html">使い方（説明のページ）</a></p>
 </div>
 </div>
 
@@ -277,7 +291,9 @@ h2{font-size:15px;margin:2px 0 8px}
 <!-- 一覧 -->
 <div class="scr" id="home">
 <div class="top stick"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA<span class="lgsub">EA REMOTE</span></span>
-<button class="ibtn ml menubtn" id="menubtn" title="メニュー" aria-label="メニュー"><span></span><span></span><span></span></button></div>
+<a class="ibtn ml helpbtn" href="app.html" title="使い方">説明</a>
+<button class="ibtn menubtn" id="menubtn" title="メニュー" aria-label="メニュー" style="margin-left:8px"><span></span><span></span><span></span></button></div>
+<div id="a2hs"></div>
 <div class="acctitle" id="acctitle"></div>
 <div class="accs" id="accchips"></div>
 <div class="accname" id="accname"></div>
@@ -302,6 +318,15 @@ h2{font-size:15px;margin:2px 0 8px}
 <button class="bell" id="tonotice"><b>🔔<em id="badge" hidden></em></b>お知らせ</button>
 </nav>
 
+<!-- ホーム画面に追加の手順（下から出る） -->
+<div class="menu" id="hsmenu" hidden>
+<div class="mback" data-hclose></div>
+<div class="msheet accsheet">
+<div class="mhead"><b>ホーム画面に追加</b><button class="mx" data-hclose aria-label="閉じる">✕</button></div>
+<div id="hsbody"></div>
+</div>
+</div>
+
 <!-- 口座を選ぶ（下から出る） -->
 <div class="menu" id="accmenu" hidden>
 <div class="mback" data-aclose></div>
@@ -324,6 +349,8 @@ h2{font-size:15px;margin:2px 0 8px}
 <p class="small" style="margin:8px 0 6px">開いたときと、ほかのアプリから 1 分以上たって戻ったときに、数字でロックします。このスマホだけの設定です。忘れたときは、ロックの画面の「パスコードを忘れた」から、パスワードでログインし直してください。外すと、次にパスワードでログインするまで聞きません。</p>
 <div style="display:flex;gap:8px;margin:0 0 6px"><button class="go" id="mpinset" style="flex:1;padding:9px;font-size:14px">決める</button><button class="go" id="mpinoff" style="flex:1;padding:9px;font-size:14px;background:transparent;color:var(--tx);border:1px solid var(--line)">外す</button></div></details>
 <button class="mitem mlink" id="mprefs"><span>お知らせの受け取り方<div class="lbl" id="mmail"></div></span><span class="ch">›</span></button>
+<a class="mitem mlink" href="app.html" style="text-decoration:none"><span>使い方（説明のページ）</span><span class="ch">›</span></a>
+<button class="mitem mlink" id="mhs"><span>ホーム画面に追加</span><span class="ch">›</span></button>
 <details class="mitem"><summary class="mlink"><span>このページについて</span><span class="ch">›</span></summary>
 <p class="small" style="margin:8px 0 0">※ EA は 2 分ごとに知らせてきます。くわしい値動きは MT5 のスマホアプリでご確認ください。<br>※ 損益は、この EA の取引だけです（ほかの EA・手動の取引は入りません）。</p></details>
 <button class="mitem mlink mout" id="logout"><span>ログアウト</span></button>
@@ -373,7 +400,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261203h';
+const PAGE_VER = '20261203j';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -513,6 +540,35 @@ $('pgo').onclick = async () => {
   finally { checkPw(); }
 };
 // メニュー
+// ホーム画面に追加: iPhone は手順を見せる、Android（Chrome）は「追加する」ボタンで、そのまま追加できる
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+let hsEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); hsEvt = e; paintA2hs(); });
+window.addEventListener('appinstalled', () => { hsEvt = null; store.set('hama_a2hs_off', '1'); paintA2hs(); });
+const ICON_SHARE = '<svg class="ic" width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 1v12M5 5l4-4 4 4"/><path d="M5 8H2v11h14V8h-3"/></svg>';
+const ICON_PLUS = '<svg class="ic" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="16" height="16" rx="3"/><path d="M9 5v8M5 9h8"/></svg>';
+const ICON_DOTS = '<svg class="ic" width="6" height="18" viewBox="0 0 6 18" fill="currentColor"><circle cx="3" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/></svg>';
+function paintA2hs() {
+  const box = $('a2hs'); if (!box) return;
+  if (IS_STANDALONE() || store.get('hama_a2hs_off') === '1') { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="a2hs"><img src="img/hama_icon_180.png" alt=""><span class="t">ホーム画面に追加すると、アプリのように開けます<small>${hsEvt ? 'ボタンを押すだけで追加できます' : 'やり方を見る'}</small></span><button class="go2" id="a2go">${hsEvt ? '追加する' : 'やり方'}</button><button class="x" id="a2x" aria-label="閉じる">✕</button></div>`;
+  $('a2go').onclick = openHs;
+  $('a2x').onclick = () => { store.set('hama_a2hs_off', '1'); paintA2hs(); };
+}
+async function openHs() {
+  if (hsEvt) { hsEvt.prompt(); try { await hsEvt.userChoice; } catch (e) {} hsEvt = null; paintA2hs(); return; }
+  const safari = IS_IOS && !/CriOS|FxiOS|EdgiOS|OPiOS|Line\//.test(navigator.userAgent);
+  let h;
+  if (IS_STANDALONE()) h = '<p class="small">もうホーム画面から開いています。追加はいりません。</p>';
+  else if (IS_IOS && !safari) h = '<p style="font-size:14px;margin:6px 0">iPhone でホーム画面に追加できるのは、<b>Safari</b> だけです。</p><ol class="hsteps"><li>このページのアドレスをコピーします<br><small style="color:var(--sub)">hamanea.github.io/remote.html</small></li><li><b>Safari</b> を開いて、アドレスを貼りつけて開きます</li><li>Safari で、もう一度この「ホーム画面に追加」を開きます</li></ol>';
+  else if (IS_IOS) h = `<ol class="hsteps"><li>画面の下（または上）にある <b>共有ボタン</b> ${ICON_SHARE} を押します</li><li>出てきた一覧を少し下へスクロールして、<b>「ホーム画面に追加」</b> ${ICON_PLUS} を押します</li><li>右上の <b>「追加」</b> を押します</li><li>ホーム画面に <b>HAMA</b> のアイコンができます。次からは、そこから開きます</li></ol>`;
+  else h = `<ol class="hsteps"><li>Chrome の右上の <b>︙</b> ${ICON_DOTS} を押します</li><li><b>「ホーム画面に追加」</b>（または「アプリをインストール」）を押します</li><li><b>「追加」</b>（または「インストール」）を押します</li><li>ホーム画面に <b>HAMA</b> のアイコンができます。次からは、そこから開きます</li></ol>`;
+  $('hsbody').innerHTML = h + '<p class="small" style="margin:8px 0 4px">※ ホーム画面から開いたときは、はじめに 1 回だけ、ログインとパスコードを決めることがあります。</p>';
+  hsMenu(true);
+}
+function hsMenu(open) { $('hsmenu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); }
+document.querySelectorAll('#hsmenu [data-hclose]').forEach(b => b.onclick = () => hsMenu(false));
 function accMenu(open) { $('accmenu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); }
 document.querySelectorAll('#accmenu [data-aclose]').forEach(b => b.onclick = () => accMenu(false));
 function menu(open) { $('menu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); if (open) { paintPin(); paintTheme(); paintHide(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
@@ -533,6 +589,7 @@ function paintHide() {
 }
 $('menubtn').onclick = () => menu(true);
 document.querySelectorAll('#menu [data-close]').forEach(b => b.onclick = () => menu(false));
+$('mhs').onclick = () => { menu(false); openHs(); };
 $('mprefs').onclick = () => { menu(false); show('notice'); setTimeout(() => $('prefs').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
 function prepPin(mode) {
   pinMode = mode; pinBuf = ''; $('lkin').value = ''; $('lkerr').textContent = '';
@@ -647,7 +704,7 @@ function accounts() {
 function renderHome() {
   const has = { real: data.units.some(u => !u.demo && !isHid(u.acc) && !isHidU(u)), demo: data.units.some(u => u.demo && !isHid(u.acc) && !isHidU(u)) };
   if (!has[cur] && has[cur === 'real' ? 'demo' : 'real']) cur = cur === 'real' ? 'demo' : 'real';
-  paintTabs();
+  paintTabs(); paintA2hs();
   const accs = accounts(), ids = Object.keys(accs);
   if (!accSel || ids.indexOf(accSel) < 0) accSel = ids[0] || null;
   const kind = cur === 'real' ? 'リアル口座' : 'デモ口座';
@@ -892,12 +949,17 @@ document.querySelectorAll('#minseg button').forEach(b => b.onclick = () => saveP
     if (/[?&]dark=1/.test(location.search)) document.documentElement.setAttribute('data-theme', 'dark');
     if (/[?&]light=1/.test(location.search)) document.documentElement.setAttribute('data-theme', 'light');
     if (sh === 'first' || sh === 'setpw' || sh === 'login') { show(sh); return; }
+    if (sh === 'lock' || sh === 'pinset') { tok = 'mock'; prepPin(sh === 'lock' ? 'unlock' : 'set1'); if (sh === 'pinset') { $('lkmsg').textContent = 'はじめに、このスマホで開くときのパスコード（4〜6 けたの数字）を決めてください'; $('lkcancel').hidden = true; } $('lkin').value = sh === 'lock' ? '●●' : ''; show('lock'); return; }
     tok = 'mock';
     load(true).then(() => {
       if (sh === 'detail' || sh === 'set') { const b = document.querySelector('#ealist .ea'); if (b) b.click(); if (sh === 'set') { const l = $('lotseg'); if (l) $('dbody').querySelectorAll('.card.pos').forEach(c => c.style.display = 'none'); } }
       else if (sh === 'score') openScore();
       else if (sh === 'notice') show('notice');
       else if (sh === 'menu') { menu(true); document.querySelector('.msheet').style.animation = 'none'; }
+      else if (sh === 'menu2') { menu(true); document.querySelector('.msheet').style.animation = 'none'; $('mpind').open = true; $('maccd').open = true; }
+      else if (sh === 'hs') { openHs(); document.querySelector('#hsmenu .msheet').style.animation = 'none'; }
+      else if (sh === 'accs') { $('accopen') && $('accopen').click(); document.querySelector('.accsheet').style.animation = 'none'; }
+      else if (sh === 'hideea') { const b = [...document.querySelectorAll('#ealist .ea')].find(x => x.dataset.u.endsWith('MADO')); if (b) b.click(); setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 50); }
     });
     return;
   }
@@ -917,6 +979,7 @@ function mockApi(op, q) {
     { unit: 'K3|7654321|MADO', acc: '7654321', demo: true, ea: 'MADO', seen: now - 60000, alerted: false, want: null, s: { t: now - 60000, st: 'wait', bal: '200767', day: '0', opn: '0', pos: '', cl: '', lot: '2', en: '1', cur: 'JPY', v: 'v2.57', dt: '取引しない時間帯です（再開まで待っています）' } }],
     notes: [{ t: now - 25 * 60000, acc: 'リアル', ea: 'MADOUME G7', text: 'オフラインです（30 分以上、EA から届いていません）。MT5 やパソコンを確認してください' },
             { t: now - 5 * 3600000, acc: 'リアル', ea: 'TREND G3', text: '起動しました' }] };
+  if (/[?&]multi=1/.test(location.search) && !MOCKDB.multi) { MOCKDB.multi = 1; const base = MOCKDB.units.filter(u => !u.demo && u.acc === '1234567'); [['3456789', 'XMTrading-Real 12', '2,048,900'], ['8642097', 'VantageInternational-Live 3', '963,200']].forEach(([a, sv, bal]) => base.forEach(u => { const c = JSON.parse(JSON.stringify(u)); c.acc = a; c.unit = c.unit.replace('1234567', a); c.srv = sv; c.alerted = false; c.seen = now - 60000; c.s.t = now - 60000; c.s.bal = bal.replace(/,/g, ''); MOCKDB.units.push(c); })); MOCKDB.units.forEach(u => { if (!u.srv && !u.demo) u.srv = 'GTCGlobalTrade-Server'; }); }
   const D = MOCKDB;
   if (op === 'r_login') return q.pw === 'Example#2026' ? { ok: 1, tok: 'mock' } : { ng: 'pw', left: 4 };
   if (op === 'r_reset') return { ok: 1, to: 'ex***@mail.jp' };
