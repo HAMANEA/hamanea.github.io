@@ -305,7 +305,7 @@ h2{font-size:15px;margin:2px 0 8px}
 <details class="mitem" id="maccd"><summary class="mlink"><span>表示する口座<div class="lbl" id="mhid"></div></span><span class="ch">›</span></summary>
 <p class="small" style="margin:8px 0 4px">見たくない口座は OFF にすると、一覧に出なくなります。このスマホだけの設定です（EA はそのまま動きます）。</p><div id="acclist"></div><div id="eahid"></div></details>
 <details class="mitem" id="mpind"><summary class="mlink"><span>パスコード<div class="lbl" id="mpinl"></div></span><span class="ch">›</span></summary>
-<p class="small" style="margin:8px 0 6px">開いたときと、ほかのアプリから 1 分以上たって戻ったときに、数字でロックします。このスマホだけの設定です。</p>
+<p class="small" style="margin:8px 0 6px">開いたときと、ほかのアプリから 1 分以上たって戻ったときに、数字でロックします。このスマホだけの設定です。忘れたときは、ロックの画面の「パスコードを忘れた」から、パスワードでログインし直してください。外すと、次にパスワードでログインするまで聞きません。</p>
 <div style="display:flex;gap:8px;margin:0 0 6px"><button class="go" id="mpinset" style="flex:1;padding:9px;font-size:14px">決める</button><button class="go" id="mpinoff" style="flex:1;padding:9px;font-size:14px;background:transparent;color:var(--tx);border:1px solid var(--line)">外す</button></div></details>
 <button class="mitem mlink" id="mprefs"><span>お知らせの受け取り方<div class="lbl" id="mmail"></div></span><span class="ch">›</span></button>
 <details class="mitem"><summary class="mlink"><span>このページについて</span><span class="ch">›</span></summary>
@@ -357,7 +357,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261203c';
+const PAGE_VER = '20261203e';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -382,7 +382,7 @@ let hideU = (() => { try { const o = JSON.parse(store.get('hama_hideu') || '{}')
 const isHidU = u => hideU[u.unit] !== undefined && (u.seen || 0) <= hideU[u.unit];
 function setHideU(u, h) { if (h) hideU[u.unit] = u.seen || 0; else delete hideU[u.unit]; store.set('hama_hideu', Object.keys(hideU).length ? JSON.stringify(hideU) : null); }
 // パスコード（このスマホだけ。salt つきの SHA-256 だけを覚える）。5 回まちがえたらログアウト
-const PIN_K = 'hama_pin', PIN_FREE = ['lock', 'login', 'first', 'setpw'];
+const PIN_K = 'hama_pin', PIN_FREE = ['lock', 'login', 'first', 'setpw'], PIN_SHOT = /[?&]mock=1/.test(location.search) && /[?&]shot=/.test(location.search);
 let pinBuf = '', pinMode = null, pinFirst = '', unlocked = false, hiddenAt = 0;
 const pinOn = () => { try { const p = JSON.parse(store.get(PIN_K) || 'null'); return p && p.h && p.s ? p : null; } catch (e) { return null; } };
 async function pinHash(code, salt) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + code)); return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join(''); }
@@ -407,7 +407,8 @@ function paintTabs() {
 const BASE_SCR = ['home', 'login'];
 let pushed = false;
 function show(s, fromPop) {
-  if (PIN_FREE.indexOf(s) < 0 && tok && pinOn() && !unlocked) { prepPin('unlock'); s = 'lock'; }
+  if (PIN_FREE.indexOf(s) < 0 && tok && pinOn() && !unlocked && !PIN_SHOT) { prepPin('unlock'); s = 'lock'; }
+  else if (PIN_FREE.indexOf(s) < 0 && tok && !pinOn() && store.get('hama_pinoff') !== '1' && !PIN_SHOT) { if (pinMode !== 'set1' && pinMode !== 'set2') prepPin('set1'); s = 'lock'; }
   const prev = curScr; curScr = s; document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === s)); window.scrollTo(0, 0); paintTabs(); if (s === 'notice') markRead();
   if (fromPop) return;
   try {
@@ -461,7 +462,7 @@ $('lgo').onclick = async () => {
   $('lerr').textContent = ''; $('lgo').disabled = true;
   try {
     const r = await api('r_login', { key: fmtKey($('lkey').value), pw: $('lpw').value });
-    if (r.ok) { tok = r.tok; unlocked = true; store.set('hama_tok', tok); store.set('hama_key', $('lrem').checked ? fmtKey($('lkey').value) : null); $('lpw').value = ''; await load(true); if (!pinOn() && confirm('このスマホに、開くときのパスコード（4〜6 けたの数字）を決めますか？\nあとからメニューの「パスコード」でも決められます。')) askPin('set1'); return; }
+    if (r.ok) { tok = r.tok; unlocked = true; store.set('hama_pinoff', null); store.set('hama_tok', tok); store.set('hama_key', $('lrem').checked ? fmtKey($('lkey').value) : null); $('lpw').value = ''; await load(true); return; }
     $('lerr').textContent = { nomail: 'このキーには、メールアドレスが登録されていません。販売元にお問い合わせください', nopw: 'まだパスワードが決まっていません。下の「はじめての方」からどうぞ',
       pw: 'キーかパスワードがちがいます（あと ' + r.left + ' 回で 30 分ロック）', lock: 'まちがいが続いたので、' + r.min + ' 分ほどログインできません' }[r.ng] || 'ログインできませんでした（' + (r.ng || '') + '）';
   } catch (e) { $('lerr').textContent = 'つながりません。電波のよい所でもう一度どうぞ'; }
@@ -517,8 +518,8 @@ document.querySelectorAll('#menu [data-close]').forEach(b => b.onclick = () => m
 $('mprefs').onclick = () => { menu(false); show('notice'); setTimeout(() => $('prefs').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
 function prepPin(mode) {
   pinMode = mode; pinBuf = ''; $('lkin').value = ''; $('lkerr').textContent = '';
-  $('lkmsg').textContent = mode === 'unlock' ? 'パスコードを入れてください' : mode === 'set1' ? '新しいパスコード（4〜6 けたの数字）を入れてください' : 'もう一度、同じ数字を入れてください';
-  $('lkforgot').hidden = mode !== 'unlock'; $('lkcancel').hidden = mode === 'unlock';
+  $('lkmsg').textContent = mode === 'unlock' ? 'パスコードを入れてください' : mode === 'set1' ? (pinOn() ? '新しいパスコード（4〜6 けたの数字）を入れてください' : 'はじめに、このスマホで開くときのパスコード（4〜6 けたの数字）を決めてください') : 'もう一度、同じ数字を入れてください';
+  $('lkforgot').hidden = mode !== 'unlock'; $('lkcancel').hidden = mode === 'unlock' || (!pinOn() && store.get('hama_pinoff') !== '1');
 }
 function askPin(mode) { prepPin(mode); show('lock'); setTimeout(() => $('lkin').focus(), 60); }
 function paintPin() { const on = !!pinOn(); $('mpinl').textContent = on ? 'ON（開くときにロック）' : 'OFF'; $('mpinset').textContent = on ? '変える' : '決める'; $('mpinoff').hidden = !on; }
@@ -534,7 +535,7 @@ $('lkgo').onclick = async () => {
   if (pinMode === 'set2') {
     if (v !== pinFirst) { pinFirst = ''; askPin('set1'); $('lkerr').textContent = '2 回の数字がちがいました。はじめからどうぞ'; return; }
     const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
-    store.set(PIN_K, JSON.stringify({ s: salt, h: await pinHash(v, salt) })); store.set('hama_pinbad', null); pinFirst = ''; unlocked = true;
+    store.set(PIN_K, JSON.stringify({ s: salt, h: await pinHash(v, salt) })); store.set('hama_pinbad', null); store.set('hama_pinoff', null); pinFirst = ''; unlocked = true;
     show('home'); alert('パスコードを決めました。次に開くときから、ロックがかかります。'); return;
   }
   const p = pinOn();
@@ -554,7 +555,7 @@ $('lkin').oninput = () => {
 $('lkforgot').onclick = () => { if (confirm('ログアウトして、パスワードでログインし直します。いまのパスコードは消えます。よろしいですか？')) forceLogout('パスワードでログインしてください。ログインしたあと、パスコードを決め直せます。'); };
 $('lkcancel').onclick = () => { pinFirst = ''; show(tok ? 'home' : 'login'); };
 $('mpinset').onclick = () => { menu(false); askPin('set1'); };
-$('mpinoff').onclick = () => { if (!confirm('パスコードを外しますか？\nこのスマホを開くと、そのまま口座のようすが見えるようになります。')) return; store.set(PIN_K, null); store.set('hama_pinbad', null); paintPin(); };
+$('mpinoff').onclick = () => { if (!confirm('パスコードを外しますか？\nこのスマホを開くと、そのまま口座のようすが見えるようになります。')) return; store.set(PIN_K, null); store.set('hama_pinbad', null); store.set('hama_pinoff', '1'); paintPin(); };
 // ほかのアプリから 1 分以上たって戻ったら、もう一度ロック
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
