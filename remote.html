@@ -208,7 +208,7 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="card">
 <h2>パスコード</h2>
 <div class="lbl" id="lkmsg">パスコードを入れてください</div>
-<input class="in" id="lkin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" style="letter-spacing:.4em;text-align:center;font-size:22px">
+<input class="in" id="lkin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" maxlength="6" style="letter-spacing:.4em;text-align:center;font-size:22px;-webkit-text-security:disc;text-security:disc">
 <div class="err" id="lkerr"></div>
 <button class="go" id="lkgo">OK</button>
 <p class="small" style="text-align:center"><button class="link" id="lkforgot">パスコードを忘れた</button><button class="link" id="lkcancel" hidden>やめる</button></p>
@@ -357,7 +357,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261203a';
+const PAGE_VER = '20261203b';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -544,6 +544,7 @@ $('lkgo').onclick = async () => {
   $('lkin').value = ''; $('lkerr').textContent = 'ちがいます（あと ' + (5 - bad) + ' 回まちがえるとログアウトします）';
 };
 $('lkin').onkeydown = e => { if (e.key === 'Enter') $('lkgo').click(); };
+$('lkin').oninput = () => { const v = $('lkin').value.replace(/\D/g, '').slice(0, 6); if (v !== $('lkin').value) $('lkin').value = v; };
 $('lkforgot').onclick = () => { if (confirm('ログアウトして、パスワードでログインし直します。いまのパスコードは消えます。よろしいですか？')) forceLogout('パスワードでログインしてください。ログインしたあと、パスコードを決め直せます。'); };
 $('lkcancel').onclick = () => { pinFirst = ''; show(tok ? 'home' : 'login'); };
 $('mpinset').onclick = () => { menu(false); askPin('set1'); };
