@@ -208,7 +208,7 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="card">
 <h2>パスコード</h2>
 <div class="lbl" id="lkmsg">パスコードを入れてください</div>
-<input class="in" id="lkin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" maxlength="6" style="letter-spacing:.4em;text-align:center;font-size:22px;-webkit-text-security:disc;text-security:disc">
+<input class="in" id="lkin" type="tel" inputmode="numeric" autocomplete="one-time-code" name="hama-pc-x" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" maxlength="6" style="letter-spacing:.4em;text-align:center;font-size:22px">
 <div class="err" id="lkerr"></div>
 <button class="go" id="lkgo">OK</button>
 <p class="small" style="text-align:center"><button class="link" id="lkforgot">パスコードを忘れた</button><button class="link" id="lkcancel" hidden>やめる</button></p>
@@ -357,7 +357,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261203b';
+const PAGE_VER = '20261203c';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -383,7 +383,7 @@ const isHidU = u => hideU[u.unit] !== undefined && (u.seen || 0) <= hideU[u.unit
 function setHideU(u, h) { if (h) hideU[u.unit] = u.seen || 0; else delete hideU[u.unit]; store.set('hama_hideu', Object.keys(hideU).length ? JSON.stringify(hideU) : null); }
 // パスコード（このスマホだけ。salt つきの SHA-256 だけを覚える）。5 回まちがえたらログアウト
 const PIN_K = 'hama_pin', PIN_FREE = ['lock', 'login', 'first', 'setpw'];
-let pinMode = null, pinFirst = '', unlocked = false, hiddenAt = 0;
+let pinBuf = '', pinMode = null, pinFirst = '', unlocked = false, hiddenAt = 0;
 const pinOn = () => { try { const p = JSON.parse(store.get(PIN_K) || 'null'); return p && p.h && p.s ? p : null; } catch (e) { return null; } };
 async function pinHash(code, salt) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + code)); return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join(''); }
 let tok = store.get('hama_tok'), data = null, cur = store.get('hama_acc') || 'real', accSel = null, sel = null, timer = null, seenNotes = Number(store.get('hama_seen') || 0);
@@ -516,7 +516,7 @@ $('menubtn').onclick = () => menu(true);
 document.querySelectorAll('#menu [data-close]').forEach(b => b.onclick = () => menu(false));
 $('mprefs').onclick = () => { menu(false); show('notice'); setTimeout(() => $('prefs').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
 function prepPin(mode) {
-  pinMode = mode; $('lkin').value = ''; $('lkerr').textContent = '';
+  pinMode = mode; pinBuf = ''; $('lkin').value = ''; $('lkerr').textContent = '';
   $('lkmsg').textContent = mode === 'unlock' ? 'パスコードを入れてください' : mode === 'set1' ? '新しいパスコード（4〜6 けたの数字）を入れてください' : 'もう一度、同じ数字を入れてください';
   $('lkforgot').hidden = mode !== 'unlock'; $('lkcancel').hidden = mode === 'unlock';
 }
@@ -528,7 +528,7 @@ async function forceLogout(msg) {
   show('login'); $('lerr').textContent = msg || '';
 }
 $('lkgo').onclick = async () => {
-  const v = $('lkin').value.trim();
+  const v = pinBuf;
   if (!/^\d{4,6}$/.test(v)) { $('lkerr').textContent = '4〜6 けたの数字を入れてください'; return; }
   if (pinMode === 'set1') { pinFirst = v; askPin('set2'); return; }
   if (pinMode === 'set2') {
@@ -541,10 +541,16 @@ $('lkgo').onclick = async () => {
   if (p && await pinHash(v, p.s) === p.h) { store.set('hama_pinbad', null); unlocked = true; if (data) show('home'); else load(true); return; }
   const bad = Number(store.get('hama_pinbad') || 0) + 1; store.set('hama_pinbad', String(bad));
   if (bad >= 5) { forceLogout('パスコードを 5 回まちがえたので、ログアウトしました。パスワードでログインしてください。'); return; }
-  $('lkin').value = ''; $('lkerr').textContent = 'ちがいます（あと ' + (5 - bad) + ' 回まちがえるとログアウトします）';
+  pinBuf = ''; $('lkin').value = ''; $('lkerr').textContent = 'ちがいます（あと ' + (5 - bad) + ' 回まちがえるとログアウトします）';
 };
 $('lkin').onkeydown = e => { if (e.key === 'Enter') $('lkgo').click(); };
-$('lkin').oninput = () => { const v = $('lkin').value.replace(/\D/g, '').slice(0, 6); if (v !== $('lkin').value) $('lkin').value = v; };
+// 数字はページの中（pinBuf）だけに持ち、欄には ● を並べる（iPhone がパスワードの欄とまちがえて、キーの自動入力や保存を出さないように）
+$('lkin').oninput = () => {
+  const el = $('lkin'), v = el.value;
+  if (v.length < pinBuf.length) pinBuf = pinBuf.slice(0, v.length);
+  else pinBuf = (pinBuf + v.slice(pinBuf.length).replace(/\D/g, '')).slice(0, 6);
+  el.value = '●'.repeat(pinBuf.length);
+};
 $('lkforgot').onclick = () => { if (confirm('ログアウトして、パスワードでログインし直します。いまのパスコードは消えます。よろしいですか？')) forceLogout('パスワードでログインしてください。ログインしたあと、パスコードを決め直せます。'); };
 $('lkcancel').onclick = () => { pinFirst = ''; show(tok ? 'home' : 'login'); };
 $('mpinset').onclick = () => { menu(false); askPin('set1'); };
