@@ -15,6 +15,11 @@
 :root{--bg:#0b0c0e;--page:#050506;--card:#141518;--line:#2a2c31;--tx:#ececee;--sub:#a2a5ab;--inv:#0b0c0e;--btn:#f2f3f5;--plus:#9cc8ff;--minus:#ffa6a0;--tre:#e6c766;--nami:#7fd3ff;--mado:#7fdca2;--red:#ff7d75;--ok:#7fdca2;--wait:#e6c766;--alertbg:rgba(255,125,117,.08);--alertln:#5a2f2d;--alerttx:#ffd1cd}
 :root[data-theme="light"]{--bg:#ffffff;--page:#f2f3f5;--card:#ffffff;--line:#dfe1e5;--tx:#1b1c1f;--sub:#6b6f76;--inv:#ffffff;--btn:#1b1c1f;--plus:#1f6fd1;--minus:#d0372d;--tre:#a8860f;--nami:#1688c4;--mado:#1f9a55;--red:#d0372d;--ok:#1f9a55;--wait:#a8860f;--alertbg:rgba(208,55,45,.06);--alertln:#f1c2be;--alerttx:#a3271f}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#ffffff;--page:#f2f3f5;--card:#ffffff;--line:#dfe1e5;--tx:#1b1c1f;--sub:#6b6f76;--inv:#ffffff;--btn:#1b1c1f;--plus:#1f6fd1;--minus:#d0372d;--tre:#a8860f;--nami:#1688c4;--mado:#1f9a55;--red:#d0372d;--ok:#1f9a55;--wait:#a8860f;--alertbg:rgba(208,55,45,.06);--alertln:#f1c2be;--alerttx:#a3271f}}
+:root{--nagi:#a98be8}
+.hrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .hn{flex:1;font-size:14px;line-height:1.4}
+.hrow .hn small{display:block;color:var(--sub);font-size:12px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--page);color:var(--tx)}
 body{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
@@ -281,6 +286,8 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="mhead"><b>メニュー</b><button class="mx" data-close aria-label="閉じる">✕</button></div>
 <div class="mitem"><div class="lbl" style="margin-bottom:8px">表示モード</div>
 <div class="seg" id="themeseg"><button data-t="auto">自動</button><button data-t="light">ライト</button><button data-t="dark">ダーク</button></div></div>
+<details class="mitem" id="maccd"><summary class="mlink"><span>表示する口座<div class="lbl" id="mhid"></div></span><span class="ch">›</span></summary>
+<p class="small" style="margin:8px 0 4px">見たくない口座は OFF にすると、一覧に出なくなります。このスマホだけの設定です（EA はそのまま動きます）。</p><div id="acclist"></div></details>
 <button class="mitem mlink" id="mprefs"><span>お知らせの受け取り方<div class="lbl" id="mmail"></div></span><span class="ch">›</span></button>
 <details class="mitem"><summary class="mlink"><span>このページについて</span><span class="ch">›</span></summary>
 <p class="small" style="margin:8px 0 0">※ EA は 2 分ごとに知らせてきます。くわしい値動きは MT5 のスマホアプリでご確認ください。<br>※ 損益は、この EA の取引だけです（ほかの EA・手動の取引は入りません）。</p></details>
@@ -322,7 +329,8 @@ h2{font-size:15px;margin:2px 0 8px}
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbxVILsMUm1UMdNhgRQVQgXre6H6Kc50SF3V2KBowSc4ORi4PsX-drc23v-SNNxlBR5H/exec';
 const MOCK = /[?&]mock=1/.test(location.search);
-const EA = { TRE: ['TREND G3 LV.1', 'tre'], NAMI: ['NAMITORE G4 LV.1', 'nami'], MADO: ['MADOUME G7 LV.1', 'mado'], TRE2: ['TREND G3 LV.2', 'tre'], NAMI2: ['NAMITORE G4 LV.2', 'nami'], MADO2: ['MADOUME G7 LV.2', 'mado'] };
+const EA = { TRE: ['TREND G3 LV.1', 'tre'], NAMI: ['NAMITORE G4 LV.1', 'nami'], MADO: ['MADOUME G7 LV.1', 'mado'], TRE2: ['TREND G3 LV.2', 'tre'], NAMI2: ['NAMITORE G4 LV.2', 'nami'], MADO2: ['MADOUME G7 LV.2', 'mado'], TRE3: ['TREND G4 LV.3', 'tre'], NAMI3: ['NAMITORE G4 LV.3', 'nami'], MADO3: ['MADOUME G7 LV.3', 'mado'], NAGI5: ['NAGI LV.5', 'nagi'] };
+const EA_ORDER = ['TRE', 'TRE2', 'TRE3', 'NAMI', 'NAMI2', 'NAMI3', 'MADO', 'MADO2', 'MADO3', 'NAGI5'];
 // 名前の「LV.1 / LV.2」を、目立つ札にして出す（LV.1 と LV.2 を同時に動かしても見分けやすく）
 // 口座のサーバー名（EA が知らせてくる名前。いちばん新しく連絡があった EA のもの）
 const srvOf = g => { const x = g.filter(u => u.srv).sort((a, b) => (b.seen || 0) - (a.seen || 0))[0]; return x ? x.srv : ''; };
@@ -330,7 +338,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261126c';
+const PAGE_VER = '20261202a';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -346,6 +354,10 @@ checkVer();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); });
 const $ = id => document.getElementById(id);
 const store ={ get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+// 一覧にかくす口座（なおちゃん 12-01「見たくない口座の管理」）。このスマホ（ブラウザ）だけに覚える
+let hide = (() => { try { const a = JSON.parse(store.get('hama_hide') || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } })();
+const isHid = a => hide.indexOf(String(a)) >= 0;
+function setHide(a, h) { a = String(a); hide = hide.filter(x => x !== a); if (h) hide.push(a); store.set('hama_hide', hide.length ? JSON.stringify(hide) : null); }
 let tok = store.get('hama_tok'), data = null, cur = store.get('hama_acc') || 'real', accSel = null, sel = null, timer = null, seenNotes = Number(store.get('hama_seen') || 0);
 
 async function api(op, body) {
@@ -455,7 +467,16 @@ $('pgo').onclick = async () => {
   finally { checkPw(); }
 };
 // メニュー
-function menu(open) { $('menu').hidden = !open; if (open) { paintTheme(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
+function menu(open) { $('menu').hidden = !open; if (open) { paintTheme(); paintHide(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
+function paintHide() {
+  const box = $('acclist'); if (!box) return;
+  const m = {};
+  (data ? data.units : []).forEach(u => { const k = (u.demo ? 'd' : 'r') + u.acc; (m[k] = m[k] || { acc: u.acc, demo: u.demo, us: [] }).us.push(u); });
+  const g = Object.values(m).sort((a, b) => (a.demo - b.demo) || String(a.acc).localeCompare(String(b.acc)));
+  $('mhid').textContent = hide.length ? `${hide.length} つの口座をかくしています` : '';
+  box.innerHTML = g.length ? g.map(x => `<div class="hrow"><span class="hn">${x.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(x.acc).slice(-4))}<small>${esc(srvOf(x.us) || '')}${srvOf(x.us) ? ' ・ ' : ''}EA ${new Set(x.us.map(u => u.ea)).size} つ</small></span><button class="sw ${isHid(x.acc) ? '' : 'on'}" data-h="${esc(String(x.acc))}" aria-label="表示"></button></div>`).join('') : '<div class="empty">まだ口座がありません</div>';
+  box.querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { setHide(b.dataset.h, !isHid(b.dataset.h)); paintHide(); if (data) { accSel = null; renderHome(); } });
+}
 $('menubtn').onclick = () => menu(true);
 document.querySelectorAll('#menu [data-close]').forEach(b => b.onclick = () => menu(false));
 $('mprefs').onclick = () => { menu(false); show('notice'); setTimeout(() => $('prefs').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
@@ -511,7 +532,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && to
 
 function accounts() {
   const m = {};
-  data.units.filter(u => (cur === 'demo') === u.demo).forEach(u => { (m[u.acc] = m[u.acc] || []).push(u); });
+  data.units.filter(u => (cur === 'demo') === u.demo && !isHid(u.acc)).forEach(u => { (m[u.acc] = m[u.acc] || []).push(u); });
   // 同じ口座・同じ EA が 2 つあるとき（EA を入れ替えるときに別のキーを入れた など）は、いちばん新しく届いたものだけを出す
   Object.keys(m).forEach(a => {
     const best = {};
@@ -525,7 +546,7 @@ function accounts() {
   return m;
 }
 function renderHome() {
-  const has = { real: data.units.some(u => !u.demo), demo: data.units.some(u => u.demo) };
+  const has = { real: data.units.some(u => !u.demo && !isHid(u.acc)), demo: data.units.some(u => u.demo && !isHid(u.acc)) };
   if (!has[cur] && has[cur === 'real' ? 'demo' : 'real']) cur = cur === 'real' ? 'demo' : 'real';
   paintTabs();
   const accs = accounts(), ids = Object.keys(accs);
@@ -538,7 +559,7 @@ function renderHome() {
   const all = accSel ? accs[accSel] : [], us = all.filter(u => !u.old), olds = all.filter(u => u.old);
   if (!us.length && !olds.length) {
     $('accname').textContent = ''; $('alerts').innerHTML = ''; $('sumcard').hidden = true;
-    $('ealist').innerHTML = `<div class="empty" style="padding:16px">${cur === 'real' ? 'リアル口座' : 'デモ口座'}で動いている EA は、まだありません。<br>EA が新しい版になり、チャートで動きはじめると、ここに出ます。</div>`;
+    $('ealist').innerHTML = `<div class="empty" style="padding:16px">${cur === 'real' ? 'リアル口座' : 'デモ口座'}で動いている EA は、まだありません。<br>EA が新しい版になり、チャートで動きはじめると、ここに出ます。${hide.length ? '<br>かくした口座は、メニューの「表示する口座」で戻せます。' : ''}</div>`;
     return;
   }
   $('sumcard').hidden = false;
@@ -552,7 +573,7 @@ function renderHome() {
   $('dsum').textContent = money(day + opn, c); $('dsum').className = 'pv ' + cls(day + opn);
   const bad = us.filter(u => status(u)[0] === 'bad');
   $('alerts').innerHTML = bad.map(u => `<div class="alert">⚠ ${EA[u.ea] ? EA[u.ea][0] : u.ea}：${status(u)[1] === 'オフライン' ? 'オフラインです' : status(u)[1]}。${status(u)[1] === 'オフライン' ? 'MT5 やパソコンを確認してください。' : ''}</div>`).join('');
-  const order = ['TRE', 'TRE2', 'NAMI', 'NAMI2', 'MADO', 'MADO2'];
+  const order = EA_ORDER;
   us.sort((a, b) => order.indexOf(a.ea) - order.indexOf(b.ea));
   const card = u => { const e = EA[u.ea] || [u.ea, 'tre'], st = status(u), d = u.s ? u.s.opn : '', dd = u.s ? u.s.day : '';
     return `<button class="ea${u.old ? ' old' : ''}" style="--c:var(--${e[1]})" data-u="${u.unit}"><span class="bar"></span><span><div class="nm">${nmH(e[0])}</div><div class="st ${st[0]}"><i></i>${st[1]}</div>${st[1] !== 'オフライン' && detailOf(u) ? `<div class="dt">${esc(detailOf(u).split('\n')[0])}</div>` : ''}</span><span><div class="lbl" style="text-align:right">含み損益</div><div class="pl ${cls(d)}">${money(d, c)}</div><div class="pls" style="text-align:right">決済 <b class="${cls(dd)}">${money(dd, c)}</b></div></span><span class="ch">›</span></button>`; };
@@ -663,7 +684,7 @@ function agg(rows) {
 }
 const pfs = v => isFinite(v) ? v.toFixed(2) : (v === Infinity ? '—（負けなし）' : '—');
 const winp = r => r.n ? Math.round(r.w / r.n * 100) + '%' : '—';
-function scoreUnits() { const accs = accounts(); return accSel && accs[accSel] ? accs[accSel].slice().sort((a, b) => ['TRE', 'TRE2', 'NAMI', 'NAMI2', 'MADO', 'MADO2'].indexOf(a.ea) - ['TRE', 'TRE2', 'NAMI', 'NAMI2', 'MADO', 'MADO2'].indexOf(b.ea)) : []; }
+function scoreUnits() { const accs = accounts(); return accSel && accs[accSel] ? accs[accSel].slice().sort((a, b) => EA_ORDER.indexOf(a.ea) - EA_ORDER.indexOf(b.ea)) : []; }
 async function openScore() {
   const us = scoreUnits();
   if (!us.length) { alert('この口座で動いている EA がありません'); return; }
