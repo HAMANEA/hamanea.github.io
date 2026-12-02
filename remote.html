@@ -99,7 +99,10 @@ button{cursor:pointer}
 .menubtn span{display:block;width:16px;height:2px;background:var(--tx);border-radius:2px}
 .menu{position:fixed;inset:0;z-index:20}
 .menu[hidden]{display:none}
-.mback{position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.mback{position:absolute;inset:0;background:rgba(0,0,0,.25);touch-action:none}
+/* 12-02 なおちゃん「スクロールすると後ろの一覧が動いちゃう」: メニューの中だけでスクロールし、後ろは止める */
+.msheet{max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.mopen,html.mopen body{overflow:hidden;overscroll-behavior:none}
 .msheet{position:absolute;top:calc(10px + env(safe-area-inset-top));right:max(12px,calc((100vw - 460px) / 2 + 12px));width:min(300px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px 8px;box-shadow:0 14px 34px rgba(0,0,0,.35);transform-origin:top right;animation:pop .15s ease-out}
 @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 .mhead{display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px}
@@ -287,7 +290,7 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="mitem"><div class="lbl" style="margin-bottom:8px">表示モード</div>
 <div class="seg" id="themeseg"><button data-t="auto">自動</button><button data-t="light">ライト</button><button data-t="dark">ダーク</button></div></div>
 <details class="mitem" id="maccd"><summary class="mlink"><span>表示する口座<div class="lbl" id="mhid"></div></span><span class="ch">›</span></summary>
-<p class="small" style="margin:8px 0 4px">見たくない口座は OFF にすると、一覧に出なくなります。このスマホだけの設定です（EA はそのまま動きます）。</p><div id="acclist"></div></details>
+<p class="small" style="margin:8px 0 4px">見たくない口座は OFF にすると、一覧に出なくなります。このスマホだけの設定です（EA はそのまま動きます）。</p><div id="acclist"></div><div id="eahid"></div></details>
 <button class="mitem mlink" id="mprefs"><span>お知らせの受け取り方<div class="lbl" id="mmail"></div></span><span class="ch">›</span></button>
 <details class="mitem"><summary class="mlink"><span>このページについて</span><span class="ch">›</span></summary>
 <p class="small" style="margin:8px 0 0">※ EA は 2 分ごとに知らせてきます。くわしい値動きは MT5 のスマホアプリでご確認ください。<br>※ 損益は、この EA の取引だけです（ほかの EA・手動の取引は入りません）。</p></details>
@@ -338,7 +341,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261202a';
+const PAGE_VER = '20261202c';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -358,6 +361,10 @@ const store ={ get(k) { try { return localStorage.getItem(k); } catch (e) { retu
 let hide = (() => { try { const a = JSON.parse(store.get('hama_hide') || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } })();
 const isHid = a => hide.indexOf(String(a)) >= 0;
 function setHide(a, h) { a = String(a); hide = hide.filter(x => x !== a); if (h) hide.push(a); store.set('hama_hide', hide.length ? JSON.stringify(hide) : null); }
+// 一覧から外した EA（12-02 なおちゃん「前にのせてたEAを消したい」）。unit → 外したときの最後の連絡の時刻。そのあと EA がまた連絡してきたら自動で戻る
+let hideU = (() => { try { const o = JSON.parse(store.get('hama_hideu') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
+const isHidU = u => hideU[u.unit] !== undefined && (u.seen || 0) <= hideU[u.unit];
+function setHideU(u, h) { if (h) hideU[u.unit] = u.seen || 0; else delete hideU[u.unit]; store.set('hama_hideu', Object.keys(hideU).length ? JSON.stringify(hideU) : null); }
 let tok = store.get('hama_tok'), data = null, cur = store.get('hama_acc') || 'real', accSel = null, sel = null, timer = null, seenNotes = Number(store.get('hama_seen') || 0);
 
 async function api(op, body) {
@@ -467,7 +474,7 @@ $('pgo').onclick = async () => {
   finally { checkPw(); }
 };
 // メニュー
-function menu(open) { $('menu').hidden = !open; if (open) { paintTheme(); paintHide(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
+function menu(open) { $('menu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); if (open) { paintTheme(); paintHide(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
 function paintHide() {
   const box = $('acclist'); if (!box) return;
   const m = {};
@@ -476,6 +483,12 @@ function paintHide() {
   $('mhid').textContent = hide.length ? `${hide.length} つの口座をかくしています` : '';
   box.innerHTML = g.length ? g.map(x => `<div class="hrow"><span class="hn">${x.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(x.acc).slice(-4))}<small>${esc(srvOf(x.us) || '')}${srvOf(x.us) ? ' ・ ' : ''}EA ${new Set(x.us.map(u => u.ea)).size} つ</small></span><button class="sw ${isHid(x.acc) ? '' : 'on'}" data-h="${esc(String(x.acc))}" aria-label="表示"></button></div>`).join('') : '<div class="empty">まだ口座がありません</div>';
   box.querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { setHide(b.dataset.h, !isHid(b.dataset.h)); paintHide(); if (data) { accSel = null; renderHome(); } });
+  const hu = (data ? data.units : []).filter(isHidU), eb = $('eahid');
+  if (eb) {
+    eb.innerHTML = hu.length ? '<div class="lbl" style="margin:12px 0 2px">一覧から外した EA</div>' + hu.map(u => `<div class="hrow"><span class="hn">${nmH((EA[u.ea] || [u.ea])[0])}<small>${u.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(u.acc).slice(-4))}</small></span><button class="link" data-ru="${esc(u.unit)}">戻す</button></div>`).join('') : '';
+    eb.querySelectorAll('button[data-ru]').forEach(b => b.onclick = () => { const u = data.units.find(x => x.unit === b.dataset.ru); if (u) setHideU(u, false); paintHide(); renderHome(); });
+  }
+  if (hu.length) $('mhid').textContent = [$('mhid').textContent, `${hu.length} つの EA を外しています`].filter(x => x).join('・');
 }
 $('menubtn').onclick = () => menu(true);
 document.querySelectorAll('#menu [data-close]').forEach(b => b.onclick = () => menu(false));
@@ -532,7 +545,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && to
 
 function accounts() {
   const m = {};
-  data.units.filter(u => (cur === 'demo') === u.demo && !isHid(u.acc)).forEach(u => { (m[u.acc] = m[u.acc] || []).push(u); });
+  data.units.filter(u => (cur === 'demo') === u.demo && !isHid(u.acc) && !isHidU(u)).forEach(u => { (m[u.acc] = m[u.acc] || []).push(u); });
   // 同じ口座・同じ EA が 2 つあるとき（EA を入れ替えるときに別のキーを入れた など）は、いちばん新しく届いたものだけを出す
   Object.keys(m).forEach(a => {
     const best = {};
@@ -546,7 +559,7 @@ function accounts() {
   return m;
 }
 function renderHome() {
-  const has = { real: data.units.some(u => !u.demo && !isHid(u.acc)), demo: data.units.some(u => u.demo && !isHid(u.acc)) };
+  const has = { real: data.units.some(u => !u.demo && !isHid(u.acc) && !isHidU(u)), demo: data.units.some(u => u.demo && !isHid(u.acc) && !isHidU(u)) };
   if (!has[cur] && has[cur === 'real' ? 'demo' : 'real']) cur = cur === 'real' ? 'demo' : 'real';
   paintTabs();
   const accs = accounts(), ids = Object.keys(accs);
@@ -621,9 +634,12 @@ function renderDetail() {
    <div class="row set"><span>新しいエントリー<div class="lbl">OFF にすると、新しく建てません。持っているポジションは EA が最後まで管理します。</div></span><button class="sw ${en ? 'on' : ''}" id="entsw"></button></div>
    ${u.want ? '<div class="pend">スマホから変えた設定を、EA が受け取るのを待っています（数分以内。ロットの量はポジションがなくなってから切り替わります）</div>' : ''}
   </div>
-  <p class="small">※ 設定は、EA が次に知らせてくるとき（2 分以内）に届きます。</p></div>`;
+  <p class="small">※ 設定は、EA が次に知らせてくるとき（2 分以内）に届きます。</p>
+  ${u.old || st[1] === 'オフライン' ? '<button class="oldtg" id="hideu" style="border:1px solid var(--line);border-radius:12px;text-align:center;margin-top:6px">この EA を一覧から外す<small>もう使っていない EA を、このスマホの一覧から消します。EA がまた動き出したら、自動で戻ります</small></button>' : ''}</div>`;
   $('lotseg').querySelectorAll('button').forEach(b => b.onclick = () => cmd(u, { lot: Number(b.dataset.l) }));
   $('entsw').onclick = () => cmd(u, { en: en ? 0 : 1 });
+  const hb = $('hideu'); if (hb) hb.onclick = () => { if (!confirm(`${(EA[u.ea] || [u.ea])[0]}（口座 ****${String(u.acc).slice(-4)}）を、一覧から外しますか？
+メニューの「表示する口座」から戻せます。`)) return; setHideU(u, true); renderHome(); show('home'); };
   $('dbody').querySelectorAll('.clbtn').forEach(b => b.onclick = () => closeCmd(u, b.dataset.cl));
 }
 // きょうの最大の含み益・含み損（新しい EA だけが送る「最大の含み益,最大の含み損」）
