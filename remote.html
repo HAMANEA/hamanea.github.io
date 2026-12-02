@@ -202,6 +202,19 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="wrap">
 
 <!-- ログイン -->
+<!-- パスコードのロック（12-03 なおちゃん「口座に関わる事だからセキュリティないとこわい」）。数字はこのスマホだけに、元に戻せない形で覚える -->
+<div class="scr" id="lock">
+<div class="top"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA</span></div>
+<div class="card">
+<h2>パスコード</h2>
+<div class="lbl" id="lkmsg">パスコードを入れてください</div>
+<input class="in" id="lkin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" style="letter-spacing:.4em;text-align:center;font-size:22px">
+<div class="err" id="lkerr"></div>
+<button class="go" id="lkgo">OK</button>
+<p class="small" style="text-align:center"><button class="link" id="lkforgot">パスコードを忘れた</button><button class="link" id="lkcancel" hidden>やめる</button></p>
+</div>
+</div>
+
 <div class="scr" id="login">
 <div class="top"><a class="logo" href="index.html"><img src="img/hama_logo.svg" alt="">HAMA</a><button class="ibtn ml" data-theme-btn title="表示モード">◐</button></div>
 <div class="card">
@@ -291,6 +304,9 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="seg" id="themeseg"><button data-t="auto">自動</button><button data-t="light">ライト</button><button data-t="dark">ダーク</button></div></div>
 <details class="mitem" id="maccd"><summary class="mlink"><span>表示する口座<div class="lbl" id="mhid"></div></span><span class="ch">›</span></summary>
 <p class="small" style="margin:8px 0 4px">見たくない口座は OFF にすると、一覧に出なくなります。このスマホだけの設定です（EA はそのまま動きます）。</p><div id="acclist"></div><div id="eahid"></div></details>
+<details class="mitem" id="mpind"><summary class="mlink"><span>パスコード<div class="lbl" id="mpinl"></div></span><span class="ch">›</span></summary>
+<p class="small" style="margin:8px 0 6px">開いたときと、ほかのアプリから 1 分以上たって戻ったときに、数字でロックします。このスマホだけの設定です。</p>
+<div style="display:flex;gap:8px;margin:0 0 6px"><button class="go" id="mpinset" style="flex:1;padding:9px;font-size:14px">決める</button><button class="go" id="mpinoff" style="flex:1;padding:9px;font-size:14px;background:transparent;color:var(--tx);border:1px solid var(--line)">外す</button></div></details>
 <button class="mitem mlink" id="mprefs"><span>お知らせの受け取り方<div class="lbl" id="mmail"></div></span><span class="ch">›</span></button>
 <details class="mitem"><summary class="mlink"><span>このページについて</span><span class="ch">›</span></summary>
 <p class="small" style="margin:8px 0 0">※ EA は 2 分ごとに知らせてきます。くわしい値動きは MT5 のスマホアプリでご確認ください。<br>※ 損益は、この EA の取引だけです（ほかの EA・手動の取引は入りません）。</p></details>
@@ -341,7 +357,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261202c';
+const PAGE_VER = '20261203a';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -365,6 +381,11 @@ function setHide(a, h) { a = String(a); hide = hide.filter(x => x !== a); if (h)
 let hideU = (() => { try { const o = JSON.parse(store.get('hama_hideu') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
 const isHidU = u => hideU[u.unit] !== undefined && (u.seen || 0) <= hideU[u.unit];
 function setHideU(u, h) { if (h) hideU[u.unit] = u.seen || 0; else delete hideU[u.unit]; store.set('hama_hideu', Object.keys(hideU).length ? JSON.stringify(hideU) : null); }
+// パスコード（このスマホだけ。salt つきの SHA-256 だけを覚える）。5 回まちがえたらログアウト
+const PIN_K = 'hama_pin', PIN_FREE = ['lock', 'login', 'first', 'setpw'];
+let pinMode = null, pinFirst = '', unlocked = false, hiddenAt = 0;
+const pinOn = () => { try { const p = JSON.parse(store.get(PIN_K) || 'null'); return p && p.h && p.s ? p : null; } catch (e) { return null; } };
+async function pinHash(code, salt) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + code)); return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join(''); }
 let tok = store.get('hama_tok'), data = null, cur = store.get('hama_acc') || 'real', accSel = null, sel = null, timer = null, seenNotes = Number(store.get('hama_seen') || 0);
 
 async function api(op, body) {
@@ -386,6 +407,7 @@ function paintTabs() {
 const BASE_SCR = ['home', 'login'];
 let pushed = false;
 function show(s, fromPop) {
+  if (PIN_FREE.indexOf(s) < 0 && tok && pinOn() && !unlocked) { prepPin('unlock'); s = 'lock'; }
   const prev = curScr; curScr = s; document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === s)); window.scrollTo(0, 0); paintTabs(); if (s === 'notice') markRead();
   if (fromPop) return;
   try {
@@ -439,7 +461,7 @@ $('lgo').onclick = async () => {
   $('lerr').textContent = ''; $('lgo').disabled = true;
   try {
     const r = await api('r_login', { key: fmtKey($('lkey').value), pw: $('lpw').value });
-    if (r.ok) { tok = r.tok; store.set('hama_tok', tok); store.set('hama_key', $('lrem').checked ? fmtKey($('lkey').value) : null); $('lpw').value = ''; await load(true); return; }
+    if (r.ok) { tok = r.tok; unlocked = true; store.set('hama_tok', tok); store.set('hama_key', $('lrem').checked ? fmtKey($('lkey').value) : null); $('lpw').value = ''; await load(true); if (!pinOn() && confirm('このスマホに、開くときのパスコード（4〜6 けたの数字）を決めますか？\nあとからメニューの「パスコード」でも決められます。')) askPin('set1'); return; }
     $('lerr').textContent = { nomail: 'このキーには、メールアドレスが登録されていません。販売元にお問い合わせください', nopw: 'まだパスワードが決まっていません。下の「はじめての方」からどうぞ',
       pw: 'キーかパスワードがちがいます（あと ' + r.left + ' 回で 30 分ロック）', lock: 'まちがいが続いたので、' + r.min + ' 分ほどログインできません' }[r.ng] || 'ログインできませんでした（' + (r.ng || '') + '）';
   } catch (e) { $('lerr').textContent = 'つながりません。電波のよい所でもう一度どうぞ'; }
@@ -468,13 +490,13 @@ $('pgo').onclick = async () => {
   $('perr').textContent = ''; $('pgo').disabled = true;
   try {
     const r = await api('r_setpw', { tok: pwTok, pw: $('pw').value });
-    if (r.ok) { tok = r.tok; store.set('hama_tok', tok); if (r.key) { store.set('hama_key', r.key); $('lkey').value = r.key; } history.replaceState(null, '', location.pathname + location.search.replace(/[?&]pw=[^&]*/, '').replace(/^&/, '?')); await load(true); return; }
+    if (r.ok) { tok = r.tok; unlocked = true; store.set('hama_tok', tok); if (r.key) { store.set('hama_key', r.key); $('lkey').value = r.key; } history.replaceState(null, '', location.pathname + location.search.replace(/[?&]pw=[^&]*/, '').replace(/^&/, '?')); await load(true); return; }
     $('perr').textContent = { expired: 'リンクの期限（1 時間）が切れました。もう一度リンクを送ってください', rule: 'パスワードの条件を満たしていません' }[r.ng] || '決められませんでした';
   } catch (e) { $('perr').textContent = 'つながりません'; }
   finally { checkPw(); }
 };
 // メニュー
-function menu(open) { $('menu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); if (open) { paintTheme(); paintHide(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
+function menu(open) { $('menu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); if (open) { paintPin(); paintTheme(); paintHide(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
 function paintHide() {
   const box = $('acclist'); if (!box) return;
   const m = {};
@@ -493,6 +515,44 @@ function paintHide() {
 $('menubtn').onclick = () => menu(true);
 document.querySelectorAll('#menu [data-close]').forEach(b => b.onclick = () => menu(false));
 $('mprefs').onclick = () => { menu(false); show('notice'); setTimeout(() => $('prefs').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
+function prepPin(mode) {
+  pinMode = mode; $('lkin').value = ''; $('lkerr').textContent = '';
+  $('lkmsg').textContent = mode === 'unlock' ? 'パスコードを入れてください' : mode === 'set1' ? '新しいパスコード（4〜6 けたの数字）を入れてください' : 'もう一度、同じ数字を入れてください';
+  $('lkforgot').hidden = mode !== 'unlock'; $('lkcancel').hidden = mode === 'unlock';
+}
+function askPin(mode) { prepPin(mode); show('lock'); setTimeout(() => $('lkin').focus(), 60); }
+function paintPin() { const on = !!pinOn(); $('mpinl').textContent = on ? 'ON（開くときにロック）' : 'OFF'; $('mpinset').textContent = on ? '変える' : '決める'; $('mpinoff').hidden = !on; }
+async function forceLogout(msg) {
+  try { await api('r_logout'); } catch (e) {}
+  tok = null; data = null; unlocked = false; store.set('hama_tok', null); store.set(PIN_K, null); store.set('hama_pinbad', null); clearInterval(timer);
+  show('login'); $('lerr').textContent = msg || '';
+}
+$('lkgo').onclick = async () => {
+  const v = $('lkin').value.trim();
+  if (!/^\d{4,6}$/.test(v)) { $('lkerr').textContent = '4〜6 けたの数字を入れてください'; return; }
+  if (pinMode === 'set1') { pinFirst = v; askPin('set2'); return; }
+  if (pinMode === 'set2') {
+    if (v !== pinFirst) { pinFirst = ''; askPin('set1'); $('lkerr').textContent = '2 回の数字がちがいました。はじめからどうぞ'; return; }
+    const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
+    store.set(PIN_K, JSON.stringify({ s: salt, h: await pinHash(v, salt) })); store.set('hama_pinbad', null); pinFirst = ''; unlocked = true;
+    show('home'); alert('パスコードを決めました。次に開くときから、ロックがかかります。'); return;
+  }
+  const p = pinOn();
+  if (p && await pinHash(v, p.s) === p.h) { store.set('hama_pinbad', null); unlocked = true; if (data) show('home'); else load(true); return; }
+  const bad = Number(store.get('hama_pinbad') || 0) + 1; store.set('hama_pinbad', String(bad));
+  if (bad >= 5) { forceLogout('パスコードを 5 回まちがえたので、ログアウトしました。パスワードでログインしてください。'); return; }
+  $('lkin').value = ''; $('lkerr').textContent = 'ちがいます（あと ' + (5 - bad) + ' 回まちがえるとログアウトします）';
+};
+$('lkin').onkeydown = e => { if (e.key === 'Enter') $('lkgo').click(); };
+$('lkforgot').onclick = () => { if (confirm('ログアウトして、パスワードでログインし直します。いまのパスコードは消えます。よろしいですか？')) forceLogout('パスワードでログインしてください。ログインしたあと、パスコードを決め直せます。'); };
+$('lkcancel').onclick = () => { pinFirst = ''; show(tok ? 'home' : 'login'); };
+$('mpinset').onclick = () => { menu(false); askPin('set1'); };
+$('mpinoff').onclick = () => { if (!confirm('パスコードを外しますか？\nこのスマホを開くと、そのまま口座のようすが見えるようになります。')) return; store.set(PIN_K, null); store.set('hama_pinbad', null); paintPin(); };
+// ほかのアプリから 1 分以上たって戻ったら、もう一度ロック
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (tok && pinOn() && unlocked && hiddenAt && Date.now() - hiddenAt > 60000) { unlocked = false; askPin('unlock'); }
+});
 $('logout').onclick = async () => { menu(false); try { await api('r_logout'); } catch (e) {} tok = null; store.set('hama_tok', null); data = null; clearInterval(timer); show('login'); };
 
 // 表示用
@@ -809,7 +869,7 @@ document.querySelectorAll('#minseg button').forEach(b => b.onclick = () => saveP
     });
     return;
   }
-  if (tok) load(true); else show('login');
+  if (tok && pinOn()) { askPin('unlock'); load(false); } else if (tok) load(true); else show('login');
 })();
 
 // ---- 動作確認用（?mock=1 のときだけ。本物のサーバーには送らない）
