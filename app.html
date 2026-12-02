@@ -59,10 +59,13 @@ main a:not(.btn):active { color: #1a0b12; background: var(--pk); }
 .shotnote { color: var(--sub); font-size: 13px; margin-top: 10px; }
 .open-app { margin-top: 18px; }
 @media (max-width: 820px) { .shots, .shots.three { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
-.qrbox { display: flex; align-items: center; gap: 16px; margin-top: 22px; max-width: 420px; padding: 12px 16px 12px 12px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
-.qrbox img { width: 120px; height: 120px; border-radius: 8px; background: #fff; padding: 6px; flex: none; }
+.qrbox { display: flex; align-items: center; gap: 18px; margin-top: 22px; max-width: 520px; padding: 12px 16px 12px 12px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.qrbox img { width: 150px; height: 150px; border-radius: 8px; background: #fff; padding: 6px; flex: none; }
 .qrbox span { font-size: 14px; line-height: 1.8; color: var(--sub); }
 .qrbox b { display: block; color: #fff; }
+.qrbox .pcopen { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--sub); text-decoration: underline; }
+.hs-note { margin: 10px 0 0; font-size: 12.5px; color: var(--sub); max-width: 34em; }
+@media (min-width: 821px) and (hover: hover) { .open-app, .hs-note { display: none; } }
 @media (max-width: 820px), (hover: none) { .qrbox { display: none; } }
 main ol.steps.os { margin-top: 8px; }
 .os-h { margin: 22px 0 4px; font-size: 16px; }
@@ -96,8 +99,10 @@ main ol.steps.os { margin-top: 8px; }
     <span class="tag">REMOTE</span>
     <h1><span class="g">HAMA EA REMOTE</span></h1>
     <p class="lead">HAMA EA REMOTE は、EA のようすと損益を、外出先からスマホで確かめられるページです。ロットの量の切り替えや、新しいエントリーの停止もできます。すべての HAMA の EA で共通です。</p>
+    <!-- 12-03 なおちゃん「PCは紹介と説明だけで、すべてQRで飛んで流れに沿って設定」: パソコンでは QR だけ（開くボタンなし）。スマホではボタン -->
+    <div class="qrbox"><img src="img/app/remote_qr.svg" alt="HAMA EA REMOTE を開く QR コード" width="150" height="150"><span><b>スマホで読み取って、はじめてください</b>スマホのカメラで読み取ると、HAMA EA REMOTE が開きます。あとは画面の流れに沿って、ログイン・パスコード・ホーム画面への追加をしてください。</span></div>
     <a class="btn open-app" href="remote.html">リモートを開く <i>→</i></a>
-    <div class="qrbox"><img src="img/app/remote_qr.svg" alt="HAMA EA REMOTE を開く QR コード" width="120" height="120"><span><b>パソコンでご覧の方へ</b>スマホのカメラで読み取ると、HAMA EA REMOTE が開きます。</span></div>
+    <p class="hs-note">ホーム画面に追加した方は、ホーム画面の HAMA のアイコンから開いてください（ここから開くと、もう一度ログインがいることがあります）。</p>
   </div>
 </div>
 
@@ -136,8 +141,8 @@ main ol.steps.os { margin-top: 8px; }
   <h2>登録のしかた</h2>
   <p class="sub">はじめに 1 度だけ、パスワードを決めます。お持ちのライセンスキーのどれか 1 つと、そのパスワードでログインします。</p>
   <ol class="steps">
-    <li><b>リモートを開く</b><br>
-      スマホのブラウザで <a href="remote.html">hamanea.github.io/remote.html</a> を開きます。</li>
+    <li><b>スマホで開く</b><br>
+      パソコンでご覧の方は、このページの上の QR をスマホのカメラで読み取ります。スマホでご覧の方は「リモートを開く」を押します。</li>
     <li><b>「はじめての方・パスワードを忘れた方」を押す</b><br>
       ライセンスキーを入れて「リンクを送る」を押します。小文字やハイフンなしで入れても、自動で直します。</li>
     <li><b>メールのリンクを開く</b><br>
