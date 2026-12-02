@@ -228,6 +228,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* ページ全体の背景に、うすいハニカム（なおちゃん 2026-11-28「ハニカム　各ページ全体に入れてほしいね」） */
 body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='38.105'%3E%3Cpath d='M0 19.05 L11 0 H33 L44 19.05 L33 38.105 H11 Z M44 19.05 H66' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1'/%3E%3C/svg%3E"); background-size: 66px 38.105px; }
 </style>
+<style id="name-font-1202">
+/* キャラの英語の名前：丸文字（Fredoka）→ 見出し（HAMA ○○）と同じ角ゴシック・大きめ（なおちゃん 12-02「他のみんなも」） */
+.ci-name { font-family: "Zen Kaku Gothic New", "BIZ UDPGothic", sans-serif !important; font-weight: 900 !important; font-size: 36px !important; letter-spacing: .04em !important; }
+@media (max-width: 640px) { .ci-name { font-size: 30px !important; } }
+</style>
+<style id="nagi-hex-1202">
+/* ナギの顔の上にハニカムが重ならないように、右側（顔のある所）はハニカムを消す（なおちゃん 12-02） */
+header.top .mech-bg { -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 38%, transparent 58%); mask-image: linear-gradient(90deg, #000 0%, #000 38%, transparent 58%); }
+@media (max-width: 640px) { header.top .mech-bg { -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 32%); mask-image: linear-gradient(90deg, #000 0%, transparent 32%); } }
+</style>
 <nav id="hama-bar"><div class="in">
 <a class="b" href="index.html"><img src="img/hama_logo.svg" alt=""><span>HAMA<span class="hn" style="color:#1c1e23" aria-hidden="true">N</span>EA学園</span></a>
 <button class="mb" type="button" aria-label="メニュー" aria-expanded="false" onclick="var o=document.getElementById('hama-bar').classList.toggle('open');this.setAttribute('aria-expanded',o)"><span></span><span></span><span></span></button>
@@ -506,7 +516,6 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
   <div class="ci-row ci-nagi">
     <div class="ci-pic"><img src="img/chara/nagi_full.webp?v=20261126" alt="なぎ"></div>
     <div class="ci-body">
-      <span class="st-full"><span class="lb">氏名</span><b>蒼井 凪</b><span class="yomi">あおい なぎ</span></span>
       <span class="ci-name">NAGI<small>なぎ</small></span><br>
       <span class="stray-stamp">中退<small>DROPOUT</small></span><br>
       <span class="ci-st">得意の戦略：ぜんぶ自分流</span>
@@ -521,8 +530,8 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
 <div class="brake leave"><div class="pic"><img src="img/chara/nagi_angry_big.webp?v=20261126" alt="怒っているなぎ" loading="lazy"></div>
 <div><q><b>あたしは、<br>好きに<br>飛びたいの！</b>自由にやらせて！</q></div></div>
 <div class="mdb">   <!-- 絵の下のバナー：標準＝シルバー / OVER DRIVE 改＝紫（なおちゃん 11-27） -->
-<a class="mdb-c std" href="#s1"><span class="mdb-k">OFF ／ はじめはこちら</span><b>標準設定</b><p>学園のころのロジックで飛びます。ロットは攻め・標準・守りから選べます。</p><i>くわしく →</i></a>
-<a class="mdb-c odb" href="#od"><span class="mdb-k">ON ／ HAMA NAGI LV5 だけ</span><b>OVER DRIVE <em>改</em></b><p>ロジックの数字を、ぜんぶ自分で決める改造機体。ロットは固定ロットだけです。</p><i>くわしく →</i></a>
+<a class="mdb-c std" href="#s1"><span class="mdb-k">OFF ／ はじめはこちら</span><b>標準設定</b><p>学園のころのロジックで飛びます。ロットは、攻め・標準・守り・固定から選べます。</p><i>くわしく →</i></a>
+<a class="mdb-c odb" href="#od"><span class="mdb-k">ON ／ HAMA NAGI LV5 だけ</span><b>OVER DRIVE <em>改</em></b><p>ロジックの数字を、ぜんぶ自分で決める改造機体。ロットは、攻め・標準・守り・固定から選べます。</p><i>くわしく →</i></a>
 </div>
 <div class="note" style="border-left-color:#fff"><b>本ソフトは投資助言ではありません。売買の判断・設定・資金の管理は、ご自身の責任で行ってください。</b><br><span class="small">この説明書は、ソフトの動きと使い方を説明するものです。数字を自分で決める EA なので、どの数字にするかも、ご自身で決めていただきます。過去の成績は、これからの成績を約束するものではありません。</span></div>
 
@@ -536,15 +545,15 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
   <div class="b"><h4><b class="foam">B</b></h4>2つめのロジックです。A とちがう時間足・入り方で、いっしょに動きます。</div>
 </div>
 <p>A と B は別々に動きます。<span class="nw">決済</span> <span class="nw">相殺</span> <span class="nw">本数</span> も混ぜません。A が<b class="long">買い</b>、B が<b class="short">売り</b>を同時に持つこともあるので、両建できる口座で使ってください。</p>
-<p class="small">標準設定では、ロットを攻め・標準・守りから選べます。<span class="nw">損切り</span> <span class="nw">利確</span> <span class="nw">時間帯</span> <span class="nw">曜日</span> などは、パネルで変えられます。</p>
+<p class="small">ロットは、標準設定でも OVER DRIVE 改でも、攻め・標準・守り・固定から選べます。<span class="nw">損切り</span> <span class="nw">利確</span> <span class="nw">時間帯</span> <span class="nw">曜日</span> などは、パネルで変えられます。</p>
 </section>
 <section class="od" id="od" aria-label="OVER DRIVE 改">   <!-- OVER DRIVE 改（なおちゃん 11-27「インパクトありで強調して、あたしは好きにの画像」） -->
 <div class="od-body">
 <p class="od-tag">HAMA NAGI LV5 だけの機体</p>
 <h2 class="od-title"><span>OVER DRIVE</span><b>改</b></h2>
 <div class="od-mode">
-<div><span class="od-k off">OFF</span><b>標準設定</b><p>学園のころのロジックで飛びます。ロットは攻め・標準・守りから選べます。</p></div>
-<div><span class="od-k on">ON</span><b>改造機体</b><p>ロジックの数字を、ぜんぶ自分で決めて飛びます。ロットは固定ロットだけです。</p></div>
+<div><span class="od-k off">OFF</span><b>標準設定</b><p>学園のころのロジックで飛びます。ロットは、攻め・標準・守り・固定から選べます。</p></div>
+<div><span class="od-k on">ON</span><b>改造機体</b><p>ロジックの数字を、ぜんぶ自分で決めて飛びます。ロットは、攻め・標準・守り・固定から選べます。</p></div>
 </div>
 <p class="od-note">はじめは OFF（標準設定）です。</p>
 </div>
@@ -556,9 +565,9 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
 <section id="s2">
 <h2><span class="no">02</span>OVER DRIVE 改でできること</h2>
 <ul>
-<li><b>OFF（標準設定）</b>：学園のころのロジックで飛びます。ロジックの数字は初期値のままで、ロットは攻め・標準・守りから選べます。</li>
-<li><b style="color:#b98cf0">ON（改造機体）</b>：ロジックの数字を、ぜんぶ自分で決めて飛びます。ロットは固定ロットだけです。</li>
-<li>自分で決めた数字は取っておけます。OFF にしても、もう一度 ON にすると、その数字で動きます。</li>
+<li><b>OFF（標準設定）</b>：学園のころのロジックで飛びます。ロジックの数字は初期値のままで、ロットは、攻め・標準・守り・固定から選べます。</li>
+<li><b style="color:#b98cf0">ON（改造機体）</b>：ロジックの数字を、ぜんぶ自分で決めて飛びます。ロットは、攻め・標準・守り・固定から選べます。</li>
+<li>ON から OFF にすると、ロジックは初期値に戻ります。ロットはそのままです。自分で決めた数字は取っておけて、もう一度 ON にすると、その数字で動きます。</li>
 <li>切りかえるときは、確かめの画面が出ます。</li>
 </ul>
 <div class="note"><b>くわしい使い方の説明は、いま準備中です。</b>パネルの見かた・設定の項目などは、ご利用いただけるようになったときにお知らせします。</div>
@@ -581,5 +590,5 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
   <path d="M250 50 c 14 -20,36 -22,52 -10" fill="none" stroke="#e8f3fa" stroke-width="3" stroke-linecap="round"/>
   <path d="M780 72 c 12 -16,30 -18,44 -8" fill="none" stroke="#e8f3fa" stroke-width="3" stroke-linecap="round"/>
 </svg>
-<footer>HAMA NAGI LV5 ver 1.01・2026-11-26<br>© 2026 HAMA. All rights reserved.</footer>
+<footer>HAMA NAGI LV5 ver 1.15・2026-11-30<br>© 2026 HAMA. All rights reserved.</footer>
 </div>
