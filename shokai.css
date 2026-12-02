@@ -1,0 +1,33 @@
+/* 商品紹介（TRE / NAMI / MADO 共通の形）。はまちゃん 12-02。
+   色は各ページの --gold（その子の色）・--ink・--muted・--line・--surface を使う。形と大きさは 3 ページ同じ。 */
+.sk { margin: 0 auto; }
+.sk-sec { margin: 44px 0; }
+.sk-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 24px; line-height: 1.4; color: var(--ink); }
+.sk-h .sk-no { font-family: "JetBrains Mono", monospace; font-size: 15px; color: var(--gold); letter-spacing: .08em; white-space: nowrap; }
+.sk-lead { font-size: 19px; line-height: 1.9; margin: 0 0 18px; color: var(--ink); }
+.sk-lead b { color: var(--gold); }
+.sk-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; }
+.sk-points > div { padding: 16px 18px; border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 10px; background: var(--surface); line-height: 1.8; }
+.sk-points .sk-pn { display: block; font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .1em; color: var(--gold); }
+.sk-points b { display: block; font-size: 17px; margin: 4px 0 6px; color: var(--ink); }
+.sk-points span:not(.sk-pn) { color: var(--muted); font-size: 15px; }
+.sk-steps { list-style: none; counter-reset: sk; margin: 0; padding: 0; }
+.sk-steps li { counter-increment: sk; position: relative; padding: 12px 0 12px 52px; border-bottom: 1px dashed var(--line); line-height: 1.9; color: var(--muted); }
+.sk-steps li:last-child { border-bottom: 0; }
+.sk-steps li::before { content: counter(sk); position: absolute; left: 0; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--gold); color: var(--gold); font: 700 16px/30px "JetBrains Mono", monospace; text-align: center; }
+.sk-steps b { display: block; color: var(--ink); font-size: 17px; }
+.sk-shot { margin: 0; }
+.sk-shot img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 10px; border: 1px solid var(--line); }
+.sk-shot figcaption { margin-top: 10px; text-align: center; line-height: 1.8; color: var(--ink); }
+.sk-shot figcaption small { display: block; color: var(--muted); font-size: 13px; }
+.sk-more { margin: 40px 0; padding: 16px 20px; border: 1px solid var(--gold); border-radius: 12px; line-height: 1.9; color: var(--ink); }
+.sk-more b { color: var(--gold); }
+.sk-warn { margin: 40px 0 0; padding: 16px 20px; border-radius: 10px; background: rgba(127,127,127,.08); color: var(--muted); font-size: 14px; line-height: 1.9; }
+.sk-warn b { color: var(--ink); }
+.sk-warn ul { margin: 6px 0 0; padding-left: 1.3em; }
+.sk-foot { margin: 40px 0 24px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.9; }
+@media (max-width: 760px) {
+  .sk-points { grid-template-columns: 1fr; }
+  .sk-h { font-size: 21px; }
+  .sk-lead { font-size: 17px; }
+}
