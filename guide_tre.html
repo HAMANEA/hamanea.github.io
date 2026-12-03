@@ -312,6 +312,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* ページ全体の背景に、うすいハニカム（なおちゃん 2026-11-28「ハニカム　各ページ全体に入れてほしいね」） */
 body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='38.105'%3E%3Cpath d='M0 19.05 L11 0 H33 L44 19.05 L33 38.105 H11 Z M44 19.05 H66' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1'/%3E%3C/svg%3E"); background-size: 66px 38.105px; }
 </style>
+<style>/* 12-03 なおちゃん「デモのボタン外そうか」: メニューを TOP と同じ右寄せに */#hama-bar{letter-spacing:normal}@media (min-width:721px){#hama-bar .lk{display:flex;align-items:center;gap:4px;margin-left:auto}}@media (max-width:720px){#hama-bar .mb{margin-left:auto;width:44px;height:44px}#hama-bar .in{padding:6px 24px}}</style>
 <nav id="hama-bar"><div class="in">
 <a class="b" href="index.html"><img src="img/hama_logo.svg" alt=""><span>HAMA<span class="hn" style="color:#1c1e23" aria-hidden="true">N</span>EA学園</span></a>
 <button class="mb" type="button" aria-label="メニュー" aria-expanded="false" onclick="var o=document.getElementById('hama-bar').classList.toggle('open');this.setAttribute('aria-expanded',o)"><span></span><span></span><span></span></button>
@@ -326,7 +327,6 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 <a href="app.html">REMOTE</a>
 <a href="faq.html">FAQ</a>
 </div>
-<a class="d" href="https://docs.google.com/forms/d/e/1FAIpQLSf8H6h7YXvSKtmAkEUsznZhGlMEkDStE0AxXju_L376AC1hSw/viewform" target="_blank" rel="noopener">デモを申し込む</a>
 </div></nav>
 
 <div class="wrap">

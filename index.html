@@ -385,19 +385,20 @@
 </div></section>
 <style>
 /* TOP の動画（2026-11-28） */
-#movie { padding-top: 48px; }
-#movie .mv { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid #2a2c31; background: #0b0c0f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+#movie { padding: 16px 0; }   /* 12-03 なおちゃん「上下の余白調整」: 上と下を同じ幅に（前後の箱の 56px と足して 72px ずつ） */
+#movie .mv { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 0;   /* 12-03 なおちゃん「周囲が丸いとチャートの色のふちが切れる」: 角を丸くしない */ overflow: hidden; border: 1px solid #2a2c31; background: #0b0c0f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
 #movie .mv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #movie .mv .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aeb4bf; font-size: 15px; letter-spacing: .1em;
   background: repeating-linear-gradient(135deg, #15161b 0 18px, #111216 18px 36px); }
-@media (max-width: 640px) { #movie { padding-top: 28px; } #movie .mv { border-radius: 12px; } }
+@media (max-width: 640px) { #movie { padding: 8px 0; } #movie .mv { border-radius: 0; } }
 </style>
 <section id="movie"><div class="wrap">
   <div class="mv"><iframe id="hama-movie" src="https://www.youtube-nocookie.com/embed/1UbX00ZQbvE?rel=0&amp;modestbranding=1&amp;playsinline=1&amp;cc_load_policy=0&amp;iv_load_policy=3&amp;enablejsapi=1" title="HAMA EA学園" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 </div>
 <script>
 (function () {
-  function off(p) { try { p.unloadModule("captions"); p.unloadModule("cc"); } catch (e) {} }
+  function off(p) { try { p.setOption("captions", "track", {}); p.setOption("cc", "track", {}); } catch (e) {}
+    try { p.unloadModule("captions"); p.unloadModule("cc"); } catch (e) {} }
   window.onYouTubeIframeAPIReady = function () {
     var p = new YT.Player("hama-movie", { events: {
       onReady: function () { off(p); },
