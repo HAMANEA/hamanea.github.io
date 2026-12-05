@@ -30,4 +30,5 @@
   .sk-points { grid-template-columns: 1fr; }
   .sk-h { font-size: 21px; }
   .sk-lead { font-size: 17px; }
+  .sk-shot figcaption { text-align: left; }   /* スマホはパネルの説明を左寄せ（12-05 なおちゃん） */
 }
