@@ -672,12 +672,19 @@ function scoreCard(s, c) {
 const parseList = s => String(s || '').split(',').filter(x => x).map(x => { const a = x.split(':'); return [a[0] === 'B' ? '買い' : '売り', a[1], a[2] === undefined ? null : Number(a[2]), a[3] || '']; });
 const lotf = v => (Math.round(v * 100) / 100).toFixed(2);
 
+function weekendClosed() {
+  const j = new Date((data && data.now || Date.now()) + 9 * 3600000), w = j.getUTCDay(), h = j.getUTCHours();   // 日本時間
+  return (w === 6 && h >= 9) || w === 0 || (w === 1 && h < 7);
+}
 async function load(go) {
   if (!tok) { show('login'); return; }
   let r;
   try { r = await api('r_state'); } catch (e) { if (go) show('home'); return; }
   if (!r.ok) { tok = null; store.set('hama_tok', null); show('login'); if (r.ng !== 'login') $('lerr').textContent = '読み込めませんでした'; return; }
   data = r;
+  // 週末（日本時間 土曜 9:00〜月曜 7:00）は市場が閉まっていて、EA は金曜の「きょう」の数字を送り続ける。
+  // 新しい日の決済・含み損益の幅は 0 / なしにする（12-05 なおちゃん）
+  if (weekendClosed()) data.units.forEach(u => { if (u.s) { u.s.day = '0'; u.s.cl = ''; u.s.fx = ''; } });
   renderHome(); renderNotes();
   if ($('detail').classList.contains('on')) renderDetail();
   if ($('score').classList.contains('on')) { renderScore(); loadScore(scSel); }
@@ -798,7 +805,7 @@ function fxCard(s, c) {
   return `<div class="card"><h2>きょうの含み損益の幅<small class="today">${today()}</small></h2><div class="pl3 fx2" style="margin-top:0;padding-top:0;border-top:0">
   <div><div class="lbl">最大の含み益</div><div class="pv ${has ? cls(Math.max(hi, 0)) : ''}">${has ? (hi > 0 ? money(hi, c) : '—') : '—'}</div><div class="ps">いちばん増えたとき</div></div>
   <div><div class="lbl">最大の含み損</div><div class="pv ${has ? cls(Math.min(lo, 0)) : ''}">${has ? (lo < 0 ? money(lo, c) : '—') : '—'}</div><div class="ps">いちばん減ったとき</div></div></div>
-  <div class="small">${has ? 'この EA のポジションの合計で見ています' : 'きょうはまだポジションを持っていません'}</div></div>`;
+  <div class="small">${has ? 'この EA のポジションの合計で見ています' : weekendClosed() ? '土日は市場がお休みです。月曜の朝から数えます' : 'きょうはまだポジションを持っていません'}</div></div>`;
 }
 // 決済のボタン（ロットを送ってくる新しい EA で、ポジションがあるときだけ）
 function closeBtns(u) {
