@@ -167,6 +167,8 @@
   .cards.rows .st-card p.st-text { font-size: 15px; line-height: 1.85; margin-bottom: 12px; }
   .st-study { margin-bottom: 10px; }
   .st-stat { top: 34px; }
+  /* 12-07 五角形を外したので、右のあき（五角形の場所）をなくす */
+  .cards.rows .card.st-card .body { padding-right: 28px !important; }
   /* トレンは髪の上が切れないよう、もう少し下げる */
   .cards.rows .card.ea-tre .card-chara { top: calc(56% - var(--eye) * var(--k) * var(--ks) * 100cqw); }
   /* うめちゃんはカードが少し高いので、絵の下に影（ぼかし）が見えないよう、下にそろえる */
@@ -286,7 +288,6 @@
         <span class="st-study">得意の戦略：トレンドフォロー（順張り）</span>
         <p class="st-text">いつも元気いっぱい！ 勉強中なのは「トレンドフォロー」。流れが出てきたら「今よー！」と、流れにぴょんと乗っていきます。でも、流れがないときは、ちゃんとおやすみ。気持ちの切りかえも上手な、がんばり屋さんです。</p>
         <span class="st-good">得意：流れに乗ること</span>
-        <div class="st-stat" data-v="4,3,3,5,3"></div>
         <span class="more">HAMA TREND G3 <i>→</i></span>
       </div>
     </a>
@@ -299,7 +300,6 @@
         <span class="st-study">得意の戦略：レンジ（逆張り）</span>
         <p class="st-text">みんなのいやし係。勉強中なのは「レンジ（逆張り）」。上がったり下がったりする相場を「波」に見立てて、行きすぎたところで反対側をそ～っとねらいます。攻めと守り、ふたつの考え方を、じょうずに使い分けているみたい。</p>
         <span class="st-good">得意：波をながめること</span>
-        <div class="st-stat" data-v="3,5,3,4,4"></div>
         <span class="more">HAMA NAMITORE G4 <i>→</i></span>
       </div>
     </a>
@@ -312,7 +312,6 @@
         <span class="st-study">得意の戦略：押し目買い・窓埋め</span>
         <p class="st-text">SMCがだいすきな、おっとりおんなのこ。いつも小さなノートを持ち歩いています。勉強中なのは「押し目買い」と「窓埋め」。大きな流れをたしかめてから、値段が「窓」に向かって下がってきたところを、少しずつ拾っていくのが好きなんだとか。「あわてない、あわてない」が口ぐせです。</p>
         <span class="st-good">得意：のんびり待つこと</span>
-        <div class="st-stat" data-v="3,2,4,2,5"></div>
         <span class="more">HAMA MADOUME G7 <i>→</i></span>
       </div>
     </a>
@@ -326,12 +325,12 @@
         <span class="st-study">得意の戦略：ぜんぶ自分流</span>
         <p class="st-text">腕は学園でいちばんだったのに、自分の機体の安全装置をぜんぶ外してしまい、それがばれて大げんか。「決められたロジックなんて、つまんない」と言って、学園をやめた。何色にも染まらない白銀の機体で、時間足も、入り方も、ぜんぶ自分で決めて飛びます。</p>
         <span class="st-good">得意：どんな波でも乗りこなすこと</span>
-        <div class="st-stat" data-v="?"></div>
         <span class="more">HAMA NAGI LV5 <i>→</i></span>
       </div>
     </a>
   </div>
-  <p class="fiction">※ ストーリーと登場人物はフィクションです。<br>※ EA は、お客さまの MT5 で自動で動きます。だれかが口座を操作することはありません。<br>※ 五角形は、EA どうしのとくちょうを比べたイメージです。利益を約束するものではありません。</p>
+  <!-- 12-07 なおちゃん「当てはまらないから一旦なし」: 五角形（st-stat）を外した。前の版は docs/story_五角形10段階_保管.html -->
+  <p class="fiction">※ ストーリーと登場人物はフィクションです。<br>※ EA は、お客さまの MT5 で自動で動きます。だれかが口座を操作することはありません。</p>
 </div></section>
 </main>
 
@@ -341,34 +340,5 @@
   <p class="disc">投資にはリスクがあります。EA は利益を約束するものではなく、過去の検証結果は将来の成績を保証しません。本ソフトは投資助言ではありません。売買の判断・設定・資金の管理は、ご自身の責任で行ってください。</p>
   <span>© 2026 HAMA</span>
 </div></footer>
-<script>
-/* 五角形のステータスを描く（5 段階・数字は出さない） */
-(function () {
-  var L = ["収益", "エントリー数", "DDの小ささ", "攻め", "守り"];
-  var cx = 115, cy = 104, R = 72, N = 5;
-  function pt(i, r) { var a = -Math.PI / 2 + i * 2 * Math.PI / N; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
-  function poly(r) { var s = []; for (var i = 0; i < N; i++) { s.push(pt(i, r).join(",")); } return s.join(" "); }
-  document.querySelectorAll(".st-stat").forEach(function (el) {
-    var raw = el.getAttribute("data-v"), unknown = raw === "?";
-    var v = unknown ? [0, 0, 0, 0, 0] : raw.split(",").map(Number);
-    var c = getComputedStyle(el).getPropertyValue("--c").trim() || "#d9b54a";
-    var s = '<svg viewBox="-30 0 290 205" role="img" aria-label="とくちょう：' + L.join("・") + '">';
-    for (var k = 5; k >= 1; k--) s += '<polygon points="' + poly(R * k / 5) + '" fill="' + (k % 2 ? "rgba(255,255,255,.03)" : "none") + '" stroke="#3a3d44" stroke-width="1"/>';
-    for (var i = 0; i < N; i++) { var p = pt(i, R); s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#3a3d44"/>'; }
-    if (unknown) {
-      s += '<text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="40" font-weight="700" fill="' + c + '">???</text>';
-    } else {
-      var d = v.map(function (x, i) { return pt(i, R * x / 5).join(","); }).join(" ");
-      s += '<polygon points="' + d + '" fill="' + c + '" fill-opacity=".35" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>';
-      v.forEach(function (x, i) { var p = pt(i, R * x / 5); s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="' + c + '"/>'; });
-    }
-    for (var j = 0; j < N; j++) {
-      var q = pt(j, R + 16), an = Math.abs(q[0] - cx) < 4 ? "middle" : (q[0] > cx ? "start" : "end");
-      s += '<text class="lb" x="' + q[0] + '" y="' + (q[1] + 4) + '" text-anchor="' + an + '">' + L[j] + '</text>';
-    }
-    el.innerHTML = s + '</svg>';
-  });
-})();
-</script>
 </body>
 </html>
