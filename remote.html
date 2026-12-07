@@ -172,6 +172,16 @@ details[open] .ch{transform:rotate(90deg)}
 .go:disabled{opacity:.4}
 .link{background:none;border:0;color:var(--nami);padding:0;font-size:13px;text-decoration:underline}
 .small{font-size:12px;color:var(--sub);margin-top:10px}
+/* 12-07 なおちゃん: 詳しい画面のステータス（2 列の小さい箱）と P / L（パネルと同じ並び）。見本 docs/mock/remote_v2_mock.html */
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stb{background:var(--page);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--sub)}
+.stb b{display:block;color:var(--tx);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stb.ok b{color:var(--ok)}.stb.warn b{color:var(--wait)}.stb.bad b{color:var(--red)}
+.plg{display:grid;grid-template-columns:1fr auto;row-gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.plg>.v{text-align:right;font-weight:700;white-space:nowrap}
+.plg .big{font-size:22px}
+.plg .ind{padding-left:1em;color:var(--sub)}
+.plg .sep{grid-column:1/3;border-top:1px dashed var(--line);margin:2px 0}
 .err{color:var(--red);font-size:13px;min-height:1.6em;margin:-6px 0 8px}
 .okmsg{color:var(--ok);font-size:13px}
 .pos .row{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -196,6 +206,8 @@ h2{font-size:15px;margin:2px 0 8px}
 .lvt{display:inline-block;font-size:.68em;font-weight:800;letter-spacing:.04em;line-height:1;padding:.22em .45em .2em;border-radius:4px;vertical-align:.12em;margin-left:.2em}
 .lvt.lv1{color:#16181d;background:linear-gradient(180deg,#f4f6f9,#b9bfc9)}
 .lvt.lv2{color:#1c1603;background:linear-gradient(180deg,#ffe9a8,#d9b54a)}
+.lvt.lv3{color:#2a0d16;background:linear-gradient(180deg,#ffd0dc,#e48aa3)}
+.lvt.lv4{color:#06222a;background:linear-gradient(180deg,#b8f1ff,#4fb9d6)}
 .lvt.lv5,.lvt.lv7{color:#fff;background:linear-gradient(180deg,#c9a2ff,#8a55e6)}
 .nt{display:grid;grid-template-columns:1fr;gap:2px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .nt:last-child{border:0}
@@ -391,8 +403,8 @@ h2{font-size:15px;margin:2px 0 8px}
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbxVILsMUm1UMdNhgRQVQgXre6H6Kc50SF3V2KBowSc4ORi4PsX-drc23v-SNNxlBR5H/exec';
 const MOCK = /[?&]mock=1/.test(location.search);
-const EA = { TRE: ['TREND G3 LV.1', 'tre'], NAMI: ['NAMITORE G4 LV.1', 'nami'], MADO: ['MADOUME G7 LV.1', 'mado'], TRE2: ['TREND G3 LV.2', 'tre'], NAMI2: ['NAMITORE G4 LV.2', 'nami'], MADO2: ['MADOUME G7 LV.2', 'mado'], TRE3: ['TREND G4 LV.3', 'tre'], NAMI3: ['NAMITORE G4 LV.3', 'nami'], MADO3: ['MADOUME G7 LV.3', 'mado'], NAGI5: ['NAGI LV.5', 'nagi'] };
-const EA_ORDER = ['TRE', 'TRE2', 'TRE3', 'NAMI', 'NAMI2', 'NAMI3', 'MADO', 'MADO2', 'MADO3', 'NAGI5'];
+const EA = { TRE: ['TREND G3 LV.1', 'tre'], NAMI: ['NAMITORE G4 LV.1', 'nami'], MADO: ['MADOUME G7 LV.1', 'mado'], TRE2: ['TREND G3 LV.2', 'tre'], NAMI2: ['NAMITORE G4 LV.2', 'nami'], MADO2: ['MADOUME G7 LV.2', 'mado'], TRE3: ['TREND G4 LV.3', 'tre'], NAMI3: ['NAMITORE G4 LV.3', 'nami'], MADO3: ['MADOUME G7 LV.3', 'mado'], TRE4: ['TREND G4 LV.4', 'tre'], NAGI5: ['NAGI LV.5', 'nagi'] };
+const EA_ORDER = ['TRE', 'TRE2', 'TRE3', 'TRE4', 'NAMI', 'NAMI2', 'NAMI3', 'MADO', 'MADO2', 'MADO3', 'NAGI5'];
 // 名前の「LV.1 / LV.2」を、目立つ札にして出す（LV.1 と LV.2 を同時に動かしても見分けやすく）
 // 口座のサーバー名（EA が知らせてくる名前。いちばん新しく連絡があった EA のもの）
 const srvOf = g => { const x = g.filter(u => u.srv).sort((a, b) => (b.seen || 0) - (a.seen || 0))[0]; return x ? x.srv : ''; };
@@ -400,7 +412,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261203k';
+const PAGE_VER = '20261207a';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -674,7 +686,13 @@ const lotf = v => (Math.round(v * 100) / 100).toFixed(2);
 
 function weekendClosed() {
   const j = new Date((data && data.now || Date.now()) + 9 * 3600000), w = j.getUTCDay(), h = j.getUTCHours();   // 日本時間
-  return (w === 6 && h >= 9) || w === 0 || (w === 1 && h < 7);
+  return (w === 6 && h >= 9) || w === 0 || (w === 1 && h < mondayOpenJst(j));
+}
+// 月曜に相場が開く時刻（日本時間）: アメリカの夏時間（3 月の第 2 日曜〜11 月の第 1 日曜）は 7 時、冬時間は 8 時（12-07 なおちゃん）
+function mondayOpenJst(j) {
+  const y = j.getUTCFullYear(), sun = (mo, n) => 1 + (7 - new Date(Date.UTC(y, mo, 1)).getUTCDay()) % 7 + 7 * (n - 1);
+  const t = Date.UTC(y, j.getUTCMonth(), j.getUTCDate());
+  return t >= Date.UTC(y, 2, sun(2, 2)) && t < Date.UTC(y, 10, sun(10, 1)) ? 7 : 8;
 }
 async function load(go) {
   if (!tok) { show('login'); return; }
@@ -776,13 +794,9 @@ function renderDetail() {
   $('dbody').innerHTML = `<div style="--c:var(--${e[1]})">
   <div class="dh"><span class="nm">${nmH(e[0])}</span><span class="st ${st[0]}"><i></i>${st[1]}</span></div>${u.old || st[1] === 'オフライン' ? `<div class="oldnote">この EA からは、いま連絡が来ていません。下の数字は、最後に届いたようすです（${ago(u.seen)}）。<br>決済・ロット・新しいエントリーのボタンは、この EA が MT5 でまた動き出したときに届きます。急ぐときは、MT5 から直接操作してください。</div>` : ''}
   <div class="today dtoday">${today()}</div>
-  <div class="card"><div class="pl3" style="margin-top:0;padding-top:0;border-top:0">
-  <div><div class="lbl">含み損益</div><div class="pv ${cls(s.opn)}">${money(s.opn, c)}</div><div class="ps">持っている分</div></div>
-  <div><div class="lbl">決済した損益</div><div class="pv ${cls(s.day)}">${money(s.day, c)}</div><div class="ps">今日 確定した分</div></div>
-  <div><div class="lbl">今日の合計</div><div class="pv ${cls(Number(s.day || 0) + Number(s.opn || 0))}">${money(Number(s.day || 0) + Number(s.opn || 0), c)}</div><div class="ps">含み ＋ 決済</div></div></div>
-  <div class="small">${ago(u.seen)}${s.v ? '・' + verTx(s.v) : ''}</div></div>
+  ${stCard(u, st, en, lot)}
+  ${plCard(u, c)}
   ${detailOf(u) ? `<div class="card"><h2>${st[1] === 'オフライン' ? '最後に届いたときの状態' : '今の状態'}</h2><div class="dtl">${esc(detailOf(u))}</div></div>` : ''}
-  ${fxCard(s, c)}
   <div class="card pos"><h2>保有ポジション</h2>${rows(parseList(s.pos), s.opn)}${closeBtns(u)}</div>
   <div class="card pos"><h2>本日の決済<small class="today">${today()}</small></h2>${rows(parseList(s.cl), s.day)}</div>
   <div class="card"><h2>設定</h2>
@@ -797,6 +811,39 @@ function renderDetail() {
   const hb = $('hideu'); if (hb) hb.onclick = () => { if (!confirm(`${(EA[u.ea] || [u.ea])[0]}（口座 ****${String(u.acc).slice(-4)}）を、一覧から外しますか？
 メニューの「表示する口座」から戻せます。`)) return; setHideU(u, true); renderHome(); show('home'); };
   $('dbody').querySelectorAll('.clbtn').forEach(b => b.onclick = () => closeCmd(u, b.dataset.cl));
+}
+// ステータス（2 列の小さい箱）。いま EA から届いている数字だけで作る（12-07 なおちゃん「PL とステータス」）
+function stCard(u, st, en, lot) {
+  const s = u.s || {}, n = parseList(s.pos).length, age = u.seen ? data.now - u.seen : Infinity;
+  const mt = u.alerted || age > LOST_MS ? ['bad', '● 止まっているかも'] : age > 3 * 60000 ? ['warn', '● 遅れ気味'] : ['ok', '● 正常'];
+  const ea = st[0] === 'run' || st[0] === 'wait' ? 'ok' : st[0] === 'bad' ? 'bad' : 'warn';
+  const box = (k, v, c) => `<div class="stb ${c || ''}"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="card"><h2>ステータス</h2><div class="stg">` +
+    box('EA', '● ' + esc(st[1]), ea) +
+    box('新規エントリー', en ? 'ON' : 'OFF', en ? 'ok' : 'warn') +
+    box('ポジション', n ? n + ' 本' : 'なし') +
+    box('ロット', isFinite(lot) && LOTN[lot] ? LOTN[lot] : '—') +
+    box('MT5', mt[1], mt[0]) +
+    box('バージョン', s.v ? esc(verTx(s.v)) : '—') + `</div></div>`;
+}
+// P / L（パネルと同じ並び）。累計は EA が送る成績の「これまで」、最大の含み益・含み損は新しい EA だけ
+function plCard(u, c) {
+  const s = u.s || {}, a = parseList(s.pos), sum = k => a.filter(p => p[0] === k).reduce((x, p) => x + Number(p[1] || 0), 0);
+  let all = ''; String(s.sc || '').split(';').forEach(x => { const b = x.split(':'); if (b[0] === 'a' && b[1]) all = b[1].split(',')[0]; });
+  const fx = String(s.fx == null ? '' : s.fx).split(','), hi = fx.length === 2 && fx[0] !== '' ? Number(fx[0]) : NaN, lo = fx.length === 2 && fx[1] !== '' ? Number(fx[1]) : NaN;
+  const r = (k, v, cl, x) => `<div class="${x === 'ind' ? 'ind' : ''}">${k}</div><div class="v ${cl || ''}${x === 'big' ? ' big' : ''}">${v}</div>`;
+  return `<div class="card"><h2>P / L</h2><div class="plg">` +
+    r('現在損益', money(s.opn, c), cls(s.opn), 'big') +
+    r('買い 損益', a.length ? money(sum('買い'), c) : '—', cls(sum('買い')), 'ind') +
+    r('売り 損益', a.length ? money(sum('売り'), c) : '—', cls(sum('売り')), 'ind') +
+    '<div class="sep"></div>' +
+    r('本日損益', money(s.day, c), cls(s.day)) +
+    r('累計損益', all === '' ? '—' : money(all, c), cls(all)) +
+    r('口座残高', plain(s.bal, c)) +
+    '<div class="sep"></div>' +
+    r('本日最大含み益', isFinite(hi) && hi > 0 ? money(hi, c) : '—', isFinite(hi) ? cls(Math.max(hi, 0)) : '') +
+    r('本日最大含み損', isFinite(lo) && lo < 0 ? money(lo, c) : '—', isFinite(lo) ? cls(Math.min(lo, 0)) : '') +
+    `</div><div class="small">${ago(u.seen)}・本日損益は今日決済した分・累計はこの EA がこの口座で決済した合計</div></div>`;
 }
 // きょうの最大の含み益・含み損（新しい EA だけが送る「最大の含み益,最大の含み損」）
 function fxCard(s, c) {
