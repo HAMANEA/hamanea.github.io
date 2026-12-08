@@ -445,7 +445,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261207b';
+const PAGE_VER = '20261209a';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -839,15 +839,15 @@ function renderDetail() {
   const off = u.old || st[1] === 'オフライン';
   $('dbody').innerHTML = `<div style="--c:var(--${e[1]})">
   <div class="dh"><span class="nm">${nmH(e[0])}</span><span class="st ${st[0]}"><i></i>${st[1]}</span></div>
-  ${off ? '' : '<div class="watch"><i></i>急いで聞きにいってる中</div>'}
+  ${off ? '' : '<div class="watch"><i></i>EAと通信中</div>'}
   ${off ? `<div class="oldnote">この EA からは、いま連絡が来ていません。下の数字は、最後に届いたようすです（${ago(u.seen)}）。<br>ボタンは、この EA が MT5 でまた動き出したときに届きます。急ぐときは、MT5 から直接操作してください。</div>` : ''}
   <div class="today dtoday">${today()}</div>
-  ${stCard(u, st, en, lot)}
   ${plCard(u, c)}
+  ${posCard(u, c)}
+  ${stCard(u, st, en, lot)}
   ${acCard(u, c)}
   ${skCard(u)}
   ${detailOf(u) ? `<div class="card"><h2>${off ? '最後に届いたときの状態' : '今の状態'}</h2><div class="dtl">${esc(detailOf(u))}</div></div>` : ''}
-  ${posCard(u, c)}
   ${scCardD(u, c)}
   ${hxCard(u, c)}
   ${btnCard(u, en, lot)}
