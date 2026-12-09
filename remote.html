@@ -436,8 +436,8 @@ h2{font-size:15px;margin:2px 0 8px}
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbxVILsMUm1UMdNhgRQVQgXre6H6Kc50SF3V2KBowSc4ORi4PsX-drc23v-SNNxlBR5H/exec';
 const MOCK = /[?&]mock=1/.test(location.search);
-const EA = { TRE: ['TREND G3 LV.1', 'tre'], NAMI: ['NAMITORE G4 LV.1', 'nami'], MADO: ['MADOUME G7 LV.1', 'mado'], TRE2: ['TREND G3 LV.2', 'tre'], NAMI2: ['NAMITORE G4 LV.2', 'nami'], MADO2: ['MADOUME G7 LV.2', 'mado'], TRE3: ['TREND G4 LV.3', 'tre'], NAMI3: ['NAMITORE G4 LV.3', 'nami'], MADO3: ['MADOUME G7 LV.3', 'mado'], TRE4: ['TREND G4 LV.4', 'tre'], NAGI5: ['NAGI LV.5', 'nagi'] };
-const EA_ORDER = ['TRE', 'TRE2', 'TRE3', 'TRE4', 'NAMI', 'NAMI2', 'NAMI3', 'MADO', 'MADO2', 'MADO3', 'NAGI5'];
+const EA = { TRE: ['TREND G3 LV.1', 'tre'], NAMI: ['NAMITORE G4 LV.1', 'nami'], MADO: ['MADOUME G7 LV.1', 'mado'], TRE2: ['TREND G3 LV.2', 'tre'], NAMI2: ['NAMITORE G4 LV.2', 'nami'], MADO2: ['MADOUME G7 LV.2', 'mado'], TRE3: ['TREND G4 LV.3', 'tre'], NAMI3: ['NAMITORE G4 LV.3', 'nami'], MADO3: ['MADOUME G7 LV.3', 'mado'], TRE4: ['TREND G4 LV.4', 'tre'], MADO4: ['MADOUME G7 LV.4', 'mado'], TREJ: ['TREND G3 JP', 'tre'], NAMIJ: ['NAMITORE G4 JP', 'nami'], MADOJ: ['MADOUME G7 JP', 'mado'], NAMI5: ['NAGI LV.5', 'nagi'], NAGI5: ['NAGI LV.5', 'nagi'] };
+const EA_ORDER = ['TRE', 'TRE2', 'TRE3', 'TRE4', 'NAMI', 'NAMI2', 'NAMI3', 'MADO', 'MADO2', 'MADO3', 'MADO4', 'NAGI5', 'NAMI5', 'TREJ', 'NAMIJ', 'MADOJ'];
 // 名前の「LV.1 / LV.2」を、目立つ札にして出す（LV.1 と LV.2 を同時に動かしても見分けやすく）
 // 口座のサーバー名（EA が知らせてくる名前。いちばん新しく連絡があった EA のもの）
 const srvOf = g => { const x = g.filter(u => u.srv).sort((a, b) => (b.seen || 0) - (a.seen || 0))[0]; return x ? x.srv : ''; };
@@ -445,7 +445,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261209a';
+const PAGE_VER = '20261210a';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
