@@ -28,7 +28,21 @@ const pad = n => String(n).padStart(2, "0");
 const NAMES_KEY = "hama_ea_names";
 let custom = {};
 try { custom = JSON.parse(localStorage.getItem(NAMES_KEY) || "{}") || {}; } catch (e) { custom = {}; }
-const nameOf = e => (custom[e.key] || e.name || "").trim() || e.name;
+// ほかの EA が作った成績表では、HAMA の仲間が「NMT-A」「HSG」のような記号の名前になるので、わかる名前に直す（12-10 なおちゃん）
+// まずマジックナンバー（ふつうの設定）、ちがうときは注文のしるし（コメント）から
+const HAMA_MAGIC = {250127: "HAMA TREND", 250131: "HAMA TREND JP", 250128: "HAMA MADOUME", 250138: "HAMA MADOUME JP",
+  260101: "HAMA NAMITORE A", 260102: "HAMA NAMITORE B", 260501: "HAMA NAGI A", 260502: "HAMA NAGI B", 260521: "HAMA NAGI A", 260522: "HAMA NAGI B"};
+const HAMA_TAG = [[/^GTG/i, "HAMA TREND"], [/^HSG/i, "HAMA MADOUME"], [/^NMT[-_ ]?A/i, "HAMA NAMITORE A"], [/^NMT[-_ ]?B/i, "HAMA NAMITORE B"], [/^NMT/i, "HAMA NAMITORE"],
+  [/^NAGI\S*[-_ ]?A/i, "HAMA NAGI A"], [/^NAGI\S*[-_ ]?B/i, "HAMA NAGI B"], [/^NAGI/i, "HAMA NAGI"]];
+function niceName(e) {
+  const n = e.name || "";
+  if (e.sum || e.key === "all" || /^HAMA/i.test(n) || n === "手動") return n;
+  const mg = Number(String(e.key).replace(/^m/, ""));
+  if (HAMA_MAGIC[mg]) return HAMA_MAGIC[mg];
+  const hit = HAMA_TAG.find(([re]) => re.test(n));
+  return hit ? hit[1] : n;
+}
+const nameOf = e => (custom[e.key] || niceName(e) || "").trim() || e.name;
 function groups() {   // [{name, keys:[...], me, sum}]  sum = ほかの EA の合計の枠（NAMITORE の A+B など。EA 合計には入れない）
   const out = [];
   for (const e of D.eas) {
@@ -184,7 +198,9 @@ function pick(name) { ea = name; const cur = months[mi], cy = years[yi]; load();
 function pickSym(s) { sym = s; pick(ea); }
 function renderEA() {
   const box = document.getElementById("ea"); box.innerHTML = "";
-  const gs = groups(), nonManual = gs.filter(g => g.name !== MANUAL);
+  // 表示している期間に取引がない EA（HAMA の EA を使う前の古い EA など）は、ボタンを出さない（選んでいるものは出す）
+  const hasData = g => g.name === ea || g.keys.some(k => (D.days[k] || []).some(r => dayOk(r[0]) && (r[4] || Math.abs(r[1]) > 0.5)));
+  const gs = groups().filter(hasData), nonManual = gs.filter(g => g.name !== MANUAL);
   const list = [{name: "all"}, ...(nonManual.filter(g => !g.sum).length && gs.length > 1 ? [{name: EA_ALL}] : []), ...nonManual.map(g => ({name: g.name})), ...gs.filter(g => g.name === MANUAL).map(g => ({name: g.name}))];
   for (const g of list) {
     const b = document.createElement("button");
