@@ -58,7 +58,7 @@
 <main>
 <section><div class="wrap">
   <figure style="margin:0">
-    <img src="img/report_sample.png" alt="成績表の画面のイメージ（架空の数値）" style="border:1px solid var(--line);border-radius:var(--r)" loading="lazy">
+    <img src="img/report_sample.png?v=20261210" alt="成績表の画面のイメージ（架空の数値）" style="border:1px solid var(--line);border-radius:var(--r)" loading="lazy">
     <figcaption style="color:var(--sub);font-size:13px;margin-top:8px">画面はイメージです。数値は説明のための架空のもので、実際の成績ではありません。</figcaption>
   </figure>
 </div></section>
@@ -82,15 +82,19 @@
   <div class="tblwrap"><table class="tbl">
     <tr><th>場所</th><th>できること・出ているもの</th></tr>
     <tr><td>いちばん上のまとめ</td><td>「口座残高」と「口座全体の収支（全期間）」は、何を選んでいてもいつも口座全体です。3 つ目は、選んでいる EA・銘柄の全期間の収支です（「すべて」のときは口座全体の決済本数）。</td></tr>
-    <tr><td>EA</td><td>成績表には、その MT5 の口座の取引がすべて入ります。<br>「すべて」＝口座全体<br>「EA 合計」＝手動以外のすべての EA<br>各 EA のボタン＝その EA の分<br>「手動（裁量）」＝手で取引した分<br>HAMA 以外の EA は、注文のコメントか「EA 番号」の名前で出ます。</td></tr>
+    <tr><td>EA</td><td>成績表には、その MT5 の口座の取引がすべて入ります。<br>「すべて」＝口座全体<br>「EA 合計」＝手動以外のすべての EA<br>各 EA のボタン＝その EA の分<br>「手動（裁量）」＝手で取引した分<br>ナミとなぎは、A・B を分けても、合わせても見られます（例：「A+B 合計」「A（M5）」「B（M15）」）。A か B を選ぶと、下の表とポジションの一覧が全部その片方だけになります。<br>HAMA 以外の EA は、注文のコメントか「EA 番号」の名前で出ます。</td></tr>
     <tr><td>銘柄</td><td>取引した銘柄が 2 つ以上あるときに出ます。「すべて」か、銘柄ごとに切り替えます。EA のボタンと組み合わせて使えます（例：手動（裁量）× USDJPY）。</td></tr>
     <tr><td>✎ 名前を変える</td><td>EA の表示名を変えます（このブラウザが覚えます）。ほかの EA と同じ名前にすると、まとめて集計します。空にすると元の名前に戻ります。</td></tr>
+    <tr><td>直近 1 週間</td><td>きょうから 7 日分を、新しい日が上で並べます。取引のなかった日は「取引なし」と出ます。<br><span class="chips"><span>損益</span> <span>買い</span> <span>売り</span> <span>決済</span> <span>勝率</span></span></td></tr>
+    <tr><td>期間のまとめ</td><td>今週・先週・今月・先月・今年・これまで の数字です（週は月曜から）。下に、これまでの買い・売りの損益と、決済した損益でいちばん下がったときの額が出ます。<br><span class="chips"><span>損益</span> <span>決済</span> <span>勝率</span> <span>勝ち日</span> <span>負け日</span> <span>PF</span></span></td></tr>
     <tr><td>損益の推移（グラフ）</td><td>「損益の累計」は、選んでいる EA・銘柄の損益を全期間で積み上げた線です。「口座残高」は、口座全体の残高の線です（入金・出金も含みます）。薄い帯は、いま表示している月です。</td></tr>
     <tr><td>月の切り替え</td><td>前の月か次の月に切り替えます。</td></tr>
-    <tr><td>月のまとめ</td><td>選んでいる月の、次の数字です（下の「言葉の意味」）。<br><span class="chips"><span>損益</span> <span>ロング</span> <span>ショート</span> <span>勝ち日 / 負け日</span> <span>決済本数</span> <span>最大含み損</span> <span>PF</span> <span>RF</span></span></td></tr>
-    <tr><td>カレンダー</td><td>日ごとの損益と決済本数、その日の最大含み損です。日付を押すと、その日を選びます。</td></tr>
-    <tr><td>日ごとの一覧</td><td>選んでいる月の、日ごとの次の数字です。いちばん下が月の合計です。<br><span class="chips"><span>損益</span> <span>ロング</span> <span>ショート</span> <span>決済本数</span> <span>最大含み損</span> <span>終了時の残高</span></span></td></tr>
-    <tr><td>月ごとの一覧</td><td>月ごとの次の数字です。行を押すと、その月に切り替わります。いちばん下が全期間です。<br><span class="chips"><span>損益</span> <span>ロング</span> <span>ショート</span> <span>勝ち日</span> <span>負け日</span> <span>決済本数</span> <span>最大含み損</span> <span>PF</span> <span>RF</span></span></td></tr>
+    <tr><td>月のまとめ</td><td>選んでいる月の、次の数字です（下の「言葉の意味」）。<br><span class="chips"><span>損益</span> <span>買い</span> <span>売り</span> <span>勝ち日 / 負け日</span> <span>決済本数・勝率</span> <span>最大含み損</span> <span>最大含み益</span> <span>決済でいちばん下がった額</span> <span>PF</span> <span>RF</span></span></td></tr>
+    <tr><td>カレンダー</td><td>日ごとの損益と決済本数、その日の最大含み損・最大含み益です。日付を押すと、その日を選びます（下のポジションごとの一覧が、その日の分になります）。</td></tr>
+    <tr><td>日ごとの一覧</td><td>選んでいる月の、日ごとの次の数字です。いちばん下が月の合計です。行を押すと、その日を選びます。<br><span class="chips"><span>損益</span> <span>買い</span> <span>売り</span> <span>決済本数</span> <span>勝率</span> <span>最大含み損</span> <span>最大含み益</span> <span>終了時の残高</span></span><br>「終了時の残高」は、EA と銘柄の両方で「すべて」を選んだときだけ出ます。</td></tr>
+    <tr><td>ポジションごとの一覧</td><td>決済したポジションを 1 本ずつ、決済した日時の新しい順に並べます。ふだんは表示している月の分です。日を選ぶとその日の分になり、「月全体にもどす」で月の分に、「全期間を見る」で全部の期間になります。<br><span class="chips"><span>決済した日時</span> <span>EA</span> <span>銘柄</span> <span>向き</span> <span>ロット</span> <span>建てた日時</span> <span>建値</span> <span>決済値</span> <span>保有時間</span> <span>損益</span></span></td></tr>
+    <tr><td>週ごとの一覧</td><td>月曜から日曜までの週ごとの数字です。新しい週が上です。行を押すと、その月に切り替わります。<br><span class="chips"><span>損益</span> <span>買い</span> <span>売り</span> <span>勝ち日</span> <span>負け日</span> <span>決済本数</span> <span>勝率</span> <span>最大含み損</span> <span>最大含み益</span> <span>PF</span></span></td></tr>
+    <tr><td>月ごとの一覧</td><td>月ごとの次の数字です。行を押すと、その月に切り替わります。いちばん下が全期間です。<br><span class="chips"><span>損益</span> <span>買い</span> <span>売り</span> <span>勝ち日</span> <span>負け日</span> <span>決済本数</span> <span>勝率</span> <span>最大含み損</span> <span>最大含み益</span> <span>PF</span> <span>RF</span></span></td></tr>
   </table></div>
 </div></section>
 
@@ -99,11 +103,15 @@
   <div class="tblwrap"><table class="tbl">
     <tr><th>言葉</th><th>意味</th></tr>
     <tr><td>損益</td><td>決済したポジションの損益の合計（スワップ・手数料を含む）。</td></tr>
-    <tr><td>ロング / ショート</td><td>決済したポジションの向き（買い / 売り）ごとの損益。</td></tr>
+    <tr><td>買い / 売り</td><td>決済したポジションの向き（買い / 売り）ごとの損益。</td></tr>
     <tr><td>勝ち日 / 負け日</td><td>1 日の損益がプラスだった日 / マイナスだった日の数。</td></tr>
     <tr><td>決済本数</td><td>決済したポジションの本数。</td></tr>
+    <tr><td>勝率</td><td>決済まで済んだポジションのうち、プラスで閉じた割合。1 本を何回かに分けて決済したときは 1 本と数えます。</td></tr>
     <tr><td>最大含み損</td><td>その日に持っていたポジションの合計含み損の、いちばん深い値。1 分足の高値・安値から計算した目安です。EA をまとめて表示しているときは、それぞれを足した目安です。</td></tr>
-    <tr><td>終了時の残高</td><td>その日の終わりの口座残高。</td></tr>
+    <tr><td>最大含み益</td><td>その日に持っていたポジションの合計含み益の、いちばん高い値。1 分足から計算した目安です（買いは高値、売りは安値で見ます）。新しい版の EA から出ます。</td></tr>
+    <tr><td>決済でいちばん下がった額</td><td>決済した損益の累計が、山から谷へいちばん下がった額（含み損は入りません）。</td></tr>
+    <tr><td>保有時間</td><td>ポジションを建ててから決済するまでの時間。</td></tr>
+    <tr><td>終了時の残高</td><td>その日の終わりの口座残高（EA と銘柄の両方で「すべて」を選んだときだけ）。</td></tr>
     <tr><td>PF（プロフィットファクター）</td><td>総利益 ÷ 総損失。損失が 1 度もないときは ∞、利益がないときは − と表示します。</td></tr>
     <tr><td>RF（リカバリーファクター）</td><td>純損益 ÷ 最大ドローダウン。最大ドローダウンは、その期間で、損益の累計が山から谷へいちばん下がった額です（日中の含み損も含む目安）。</td></tr>
   </table></div>
