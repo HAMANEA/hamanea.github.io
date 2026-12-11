@@ -3,25 +3,525 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>HAMA EA学園 ただいま準備中です</title>
+<title>HAMA EA</title>
+<meta name="description" content="HAMA の MT5 自動売買 EA。得意な相場がちがう EA を、銘柄ごとにそろえています。損切りを先に決め、マーチンやナンピンをしない作り。">
 <link rel="icon" href="img/hama_logo.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261128a">
 <style>
-html,body{margin:0;height:100%;background:#0b0c0f;color:#e8eaef;font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif}
-.box{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}
-.box img{width:72px;height:72px}
-.brand{font-size:22px;font-weight:900;letter-spacing:.04em}
-h1{margin:0;font-size:30px;font-weight:900;color:#d9b54a}
-p{margin:0;font-size:15px;line-height:1.9;color:#a3abba}
+/* トップのバナー: HAMA EA REMOTE（ピンク・斜めの iPhone） */
+.hs-remote { background: radial-gradient(800px 420px at 80% 40%, rgba(255,47,134,.20), transparent 70%), #0e0d10; }
+.hs-phones { position: relative; display: flex; justify-content: center; }
+.hs-phones img { display: block; width: 100%; max-width: 560px; max-height: 430px; object-fit: contain; filter: drop-shadow(0 20px 40px rgba(0,0,0,.55)); }
+/* REMOTE の iPhone も大きめに（右の列を広く） */
+.hs-remote .hs-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 12px; }
+.hs-remote .hs-phones img { max-width: 760px; max-height: 560px; margin-right: -30px; }
+@media (max-width: 860px) { .hs-remote .hs-split { grid-template-columns: 1fr; } .hs-remote .hs-phones img { max-height: 290px; margin-right: 0; } }
+.hs-remote .hs-badge { left: auto; right: 8px; bottom: 6px; background: #ff4f9a; color: #fff; }
+.hs-remote .hs-more { transition: background .15s, color .15s; }
+.hs-remote:hover .hs-more { background: #ff4f9a; color: #fff; }
+/* 成績表のカード: REMOTE のカードと同じ形で、モニターの絵を入れる */
+.card.ea-report .img.mon { position: relative; display: flex; align-items: center; justify-content: center; padding: 18px 16px 14px;
+  background: radial-gradient(70% 80% at 50% 45%, rgba(217,181,74,.16), transparent 70%), #0e0f12; background-size: auto; }
+.card.ea-report .img.mon img { position: relative; z-index: 1; display: block; width: 100%; max-height: 290px; object-fit: contain; }
+/* 「イメージ（架空の数値）」の札は出さない（バナー・カードとも） */
+.card.ea-report .img.mon::before, .card.ea-remote .img::before { display: none; }
+@media (max-width: 640px) { .card.ea-report .img.mon img { max-height: 220px; } }
+/* マドのカード: 表紙のチャート（窓を埋める所）は右寄りにあるので、右側を見せる */
+.card.ea-mado .img { background-position: 88% center; }
+/* 下の HAMA EA REMOTE のカード（ピンク・斜めの iPhone） */
+.card.ea-remote { --c: #ff4f9a; --c2: #ffc2dc; --cbg: #2a0f1c; }
+.card.ea-remote .img { position: relative; display: flex; align-items: center; justify-content: center; padding: 18px 14px 12px;
+  background: radial-gradient(70% 80% at 55% 50%, rgba(255,47,134,.28), transparent 70%), #120a0e; }
+.card.ea-remote .img img { position: relative; z-index: 1; display: block; width: 100%; max-height: 300px; object-fit: contain; filter: drop-shadow(0 16px 26px rgba(0,0,0,.6)); }
+.card.ea-remote .img::before { content: "イメージ（架空の数値）"; position: absolute; right: 12px; bottom: 12px; z-index: 2; font-size: 12px; font-weight: 700; color: #fff; background: #ff4f9a; border-radius: 99px; padding: 3px 12px; }
+@media (max-width: 640px) { .card.ea-remote .img img { max-height: 230px; } }
+/* REPORT のモニターは大きめに（右の列を広く） */
+.hs-report .hs-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px; }
+.hs-report .hs-phones img { max-width: 860px; max-height: 600px; margin-right: -40px; }
+@media (max-width: 860px) { .hs-phones img { max-height: 250px; } .hs-report .hs-split { grid-template-columns: 1fr; } .hs-report .hs-phones img { max-height: 290px; } }
+
+/* WANTED 風のスタンプ（試験中＝シルバー・EAマスター＝ゴールド＋H ロゴ） */
+.exam-stamp { position: absolute; z-index: 4; top: 14px; left: 16px; transform: none; font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 16px; letter-spacing: .14em; line-height: 1;
+  padding: 7px 12px 6px 14px; border: 3px solid currentColor; border-radius: 6px; outline: 1px solid currentColor; outline-offset: 3px; background: rgba(12,14,18,.62); pointer-events: none; white-space: nowrap;
+  color: #dfe5ee; text-shadow: 0 0 6px rgba(220,230,245,.55); box-shadow: 0 0 14px rgba(200,212,230,.25); }   /* 試験中＝シルバー */
+.exam-stamp.master { color: #ffd768; background: rgba(40,30,6,.72); text-shadow: 0 0 6px rgba(255,215,104,.6); box-shadow: 0 0 18px rgba(255,205,90,.45); }   /* EAマスター＝ゴールド */
+.exam-stamp.master { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px 5px 7px; font-size: 18px; background: rgba(14,11,3,.88); }
+.exam-stamp.master img { width: 46px; height: 46px; flex: none; filter: drop-shadow(0 0 6px rgba(255,210,100,.75)); }
+.exam-stamp.master > span { display: block; }
+@media (max-width: 640px) { .exam-stamp.master img { width: 28px; height: 28px; } }
+.exam-stamp small { display: block; font-size: 9px; letter-spacing: .2em; margin-top: 3px; opacity: .85; font-weight: 700; }
+/* LV のバッジ（文字は見出しと同じ Fredoka） */
+.card.ea-tre { --lc: #e9c45a; --lc2: #fff3c4; } .card.ea-nami { --lc: #4dc3ff; --lc2: #e6f7ff; } .card.ea-mado { --lc: #4fc27f; --lc2: #e8fbef; }
+.lv { display: inline-flex; align-items: baseline; gap: 3px; vertical-align: 4px; margin-left: 12px; padding: 4px 11px 4px 9px; font-family: "Fredoka", sans-serif; font-weight: 700; line-height: 1; white-space: nowrap;
+  color: #0b0c0e; background: linear-gradient(180deg, var(--lc2, #fff), var(--lc, #e9edf3) 70%); border: 1.5px solid rgba(255,255,255,.85); border-radius: 8px 3px 8px 3px;
+  box-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 12px color-mix(in srgb, var(--lc, #fff) 45%, transparent); transform: skewX(-10deg); }
+.lv small { font-size: .42em; letter-spacing: .12em; opacity: .75; }
+.lv b { font-size: .62em; font-weight: 700; }
+@media (max-width: 640px) { .exam-stamp { font-size: 13px; top: 10px; left: 10px; padding: 5px 9px 4px 11px; } .lv { margin-left: 8px; padding: 3px 8px 3px 7px; } }
+/* スライド 1 枚目：HAMA EA学園（白い背景・右に登校の絵） */
+.hs-top { position: relative; overflow: hidden; background: #fff; }
+.hs-top .tw-img { position: absolute; z-index: 1; right: max(0px, calc(50% - 620px)); top: 0; height: 100%; width: auto; max-width: none; pointer-events: none; }
+.hs-top .tw-in { position: relative; z-index: 2; padding-right: min(46%, 560px); }
+.hs-top .tb-logo { display: block; width: clamp(52px, 5vw, 76px); height: auto; margin-bottom: 14px; }
+.hs-top .tb-title { margin: 0 0 14px; font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: clamp(30px, 4vw, 52px); line-height: 1.2; letter-spacing: .03em; }
+.hs-top .tb-title .g { background: linear-gradient(135deg, #2a2d35, #15171c 60%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hs-top .tb-lead { margin: 0 0 18px; font-size: clamp(14px, 1.4vw, 18px); color: #4a4f5a; line-height: 1.9; }
+.hs-top .tb-lead b { color: #15171c; }
+.hs-top .tb-lead b.gd { color: #a8781a; }
+@media (max-width: 640px) {
+  .hs-top.hs-slide { display: flex; flex-direction: column; }   /* スマホ: 3 人の絵（全身）を上、HAMA EA学園を下に */
+  .hs-top .tw-img { position: static; order: -1; width: 100%; height: auto; }
+  .hs-top .tw-in { padding-top: 16px; padding-bottom: 64px; padding-right: 16px; }
+  .hs-top .tb-lead { font-size: 14px; }
+  .hs-top .hs-more { background: #fff; }
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* キャラ入りバナー（TREND のみ） */
+.hs-chara-left .hs-bg { background-position: center right; }
+.hs-chara-left .hs-bg::after { background: linear-gradient(90deg, #0b0c0f 0%, rgba(11,12,15,.92) 40%, rgba(11,12,15,.45) 72%, rgba(11,12,15,.25) 100%); }
+.hs-chara { position: absolute; z-index: 1; left: auto; right: max(180px, calc(50% - 411px)); transform: translateX(50%); bottom: auto; top: 18px; height: 150%; width: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 10px 24px rgba(0,0,0,.6)); }
+.card.ea-tre .img, .card.ea-nami .img, .card.ea-mado .img { overflow: hidden; }
+.card.ea-tre .img, .card.ea-nami .img, .card.ea-mado .img { container-type: inline-size; --ks: 1.37; }
+.card.ea-nami .img::before { content: ""; position: absolute; inset: 0; z-index: 0; background: rgba(12,36,64,.6); }
+.card.ea-tre { --k: 1; --eye: .397; }
+.card.ea-nami { --k: 1.12; --eye: .272; }
+.card.ea-mado { --k: .82; --eye: .505; }
+.card-chara { position: absolute; z-index: 1; left: 50%; width: calc(var(--k) * var(--ks) * 100cqw); height: auto; max-width: none; top: calc(52% - var(--eye) * var(--k) * var(--ks) * 100cqw); transform: translateX(-50%); pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 92%, transparent 100%); mask-image: linear-gradient(180deg, #000 92%, transparent 100%); }
+.card.ea-tre .img::after, .card.ea-nami .img::after, .card.ea-mado .img::after { z-index: 0; } /* 影は背景の写真だけに。キャラの上にはかけない */
+.card.ea-mado .chara-name { color: #0d2a19; background: linear-gradient(180deg, #e8fbef, #9fe6bb 60%, #4fc27f); border-color: #f2fff6; box-shadow: 0 4px 0 #2a7a4c, 0 10px 22px rgba(0,0,0,.45); }
+.card.ea-mado .chara-name::before, .card.ea-mado .chara-name::after { color: #e8fbef; text-shadow: 0 0 6px rgba(150,230,180,.9); }
+.card.ea-nami .chara-name { color: #0b2a44; background: linear-gradient(180deg, #e6f7ff, #8fd6ff 60%, #4dc3ff); border-color: #f2fbff; box-shadow: 0 4px 0 #1f6f9e, 0 10px 22px rgba(0,0,0,.45); }
+.card.ea-nami .chara-name::before, .card.ea-nami .chara-name::after { color: #e6f7ff; text-shadow: 0 0 6px rgba(140,215,255,.9); }
+.chara-name { position: absolute; z-index: 3; font-family: "Fredoka", "Zen Kaku Gothic New", sans-serif; font-weight: 700; letter-spacing: .08em; color: #2a2208;
+  background: linear-gradient(180deg, #fff3c4, #e9c45a 60%, #c99a2e); border: 2px solid #fff6d6; border-radius: 999px; padding: .18em .8em .22em;
+  box-shadow: 0 4px 0 #8a6a1c, 0 10px 22px rgba(0,0,0,.45); transform: rotate(-6deg); pointer-events: none; white-space: nowrap; line-height: 1; }
+.chara-name::before, .chara-name::after { content: "✦"; position: absolute; color: #fff1b8; text-shadow: 0 0 6px rgba(255,220,120,.9); }
+.chara-name::before { left: -.75em; top: -.55em; font-size: .7em; }
+.chara-name::after { right: -.6em; bottom: -.5em; font-size: .55em; }
+.hs-name { font-size: 30px; left: auto; right: max(40px, calc(50% - 560px)); bottom: 54px; }
+.card-name { font-size: 20px; left: 16px; bottom: 14px; }
+@media (max-width: 640px) { .cards.rows .card.ea-tre .img, .cards.rows .card.ea-nami .img, .cards.rows .card.ea-mado .img { --ks: 1.65; aspect-ratio: 1 / 1; width: 100%; min-height: 0; } }
+.hs-nami .hs-chara { height: 138%; }
+.hs-mado .hs-chara { height: 143%; }
+.hs-nami .chara-name { color: #0b2a44; background: linear-gradient(180deg, #e6f7ff, #8fd6ff 60%, #4dc3ff); border-color: #f2fbff; box-shadow: 0 4px 0 #1f6f9e, 0 10px 22px rgba(0,0,0,.45); }
+.hs-nami .chara-name::before, .hs-nami .chara-name::after { color: #e6f7ff; text-shadow: 0 0 6px rgba(140,215,255,.9); }
+.hs-mado .chara-name { color: #0d2a19; background: linear-gradient(180deg, #e8fbef, #9fe6bb 60%, #4fc27f); border-color: #f2fff6; box-shadow: 0 4px 0 #2a7a4c, 0 10px 22px rgba(0,0,0,.45); }
+.hs-mado .chara-name::before, .hs-mado .chara-name::after { color: #e8fbef; text-shadow: 0 0 6px rgba(150,230,180,.9); }
+@media (max-width: 860px) { .hs-nami .hs-chara, .hs-mado .hs-chara { height: 108%; } }
+.hs-ctl { bottom: 14px !important; gap: 0 !important; }
+.hs-arrow { display: none !important; }
+.hs-dots { gap: 10px !important; }
+.hs-dots button { width: 8px !important; height: 8px !important; border-radius: 50% !important; background: rgba(150,155,165,.45) !important; transition: background .3s !important; }
+.hs-dots button.on { width: 8px !important; background: #d9b54a !important; }
+@media (max-width: 860px) { .hs-name { left: auto; right: 22px; bottom: 70px; font-size: 22px; } }
+.hs-chara-left .hs-in { display: flex; flex-direction: column; align-items: flex-start; padding-right: min(36%, 420px); }
+@media (min-width: 861px) { .hs-chara-left .hs-title { white-space: nowrap; } }
+@media (max-width: 860px) {
+  .hs-chara { left: auto; right: -30px; transform: none; top: 40px; height: 115%; opacity: .45; }
+  .hs-chara-left .hs-in { padding-left: 16px; padding-right: 16px; }
+}
+/* スマホ: キャラは透けさせず、右に小さめに全身で置く。文字は左の列に */
+@media (max-width: 640px) {
+  .hs-chara, .hs-nami .hs-chara, .hs-mado .hs-chara { opacity: 1; top: auto; bottom: 0; right: -34px; height: 90%; }
+  .hs-chara-left .hs-in { padding-right: 49%; }
+  .hs-chara-left .hs-title { font-size: 27px; line-height: 1.15; }
+  .hs-chara-left .hs-desc { font-size: 14px; line-height: 1.75; }
+  .hs-chara-left .hs-nick { font-size: 12px; }
+  .hs-name { right: 14px; bottom: 16px; font-size: 18px; }
+  /* 下の成績表・REMOTE のカード: 絵の高さに枠をあわせる（横長の枠だとモニターや iPhone がはみ出して、下の「すべての EA 共通」の文字にかぶるため） */
+  .cards.rows .card.ea-report .img, .cards.rows .card.ea-remote .img { aspect-ratio: auto; }
+  /* 切りかえのとき、前のスライドの文字やキャラが新しいスライド（モニターなど）のうしろに透けて見えないよう、先にすっと消す */
+  .hs-slide.was-on .hs-in, .hs-slide.was-on .hs-chara, .hs-slide.was-on .chara-name { opacity: 0; transition: opacity .25s ease; }
+  /* トレンはツインテールと指さしで横に広いので、右へ寄せて少し小さく */
+  .hs-chara-left:not(.hs-nami):not(.hs-mado) .hs-chara { right: -118px; height: 84%; }
+  .hs-chara-left .hs-title, .hs-chara-left .hs-desc { text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+  /* スマホの背景：なみは濃いめの青、うめちゃんは濃いめの緑（おためし） */
+  .hs-nami .hs-bg, .hs-mado .hs-bg { opacity: 1; }
+  .hs-nami .hs-chara { right: 4px; }
+  .hs-nami .hs-bg { background: radial-gradient(120% 80% at 80% 70%, #1d5fa8 0%, #0e3570 45%, #081f45 100%) !important; }
+  .hs-mado .hs-bg { background: radial-gradient(120% 80% at 80% 70%, #2a8a55 0%, #14532f 45%, #0a2e1b 100%) !important; }
+  .hs-nami .hs-bg::after, .hs-mado .hs-bg::after { background: linear-gradient(90deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 60%); }
+}
+/* PC の背景もスマホと同じ色に：トレンは黒、なみは青、うめちゃんは緑（おためし 11-25） */
+@media (min-width: 641px) {
+  /* 元の写真を、色の層の下にうすーく透かす */
+  .hs-chara-left .hs-bg { opacity: 1; }
+  .hs-chara-left:not(.hs-nami):not(.hs-mado) .hs-bg::after { background: radial-gradient(120% 80% at 80% 70%, rgba(42,44,51,.86) 0%, rgba(21,22,27,.9) 45%, rgba(11,12,15,.94) 100%); }
+  .hs-nami .hs-bg::after { background: radial-gradient(120% 80% at 80% 70%, rgba(29,95,168,.86) 0%, rgba(14,53,112,.9) 45%, rgba(8,31,69,.94) 100%); }
+  .hs-mado .hs-bg::after { background: radial-gradient(120% 80% at 80% 70%, rgba(42,138,85,.86) 0%, rgba(20,83,47,.9) 45%, rgba(10,46,27,.94) 100%); }
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
+<style>
+/* なぎ（白い背景に黒い文字。ほかの EA と同じ並び：名前は左、絵は右。なおちゃん 11-26。まだ本番に出さない） */
+.hs-nagi { background: linear-gradient(180deg, #ffffff 0%, #f4f6f9 70%, #e9edf2 100%); }
+.hs-nagi .hs-chara { filter: none !important; top: 8px; height: calc(100% - 8px); right: max(260px, calc(50% - 330px)); }   /* 足のさきまでぎりぎり入る大きさ（なおちゃん 11-26） */
+.hs-nagi .hs-title { color: #3a33a8; }   /* 青みの紫の単色（なおちゃん 11-26） */
+.hs-nagi .hs-title, .hs-nagi .ng-q { text-shadow: none !important; }
+.ng-q { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; color: #0b0c0f; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.45; letter-spacing: .04em; margin: 0 0 24px; }
+.ng-q b { display: block; font-size: 1.3em; margin-bottom: 6px; }
+.hs-nagi .chara-name { color: #ffffff; background: #0b0c0f; border-color: #0b0c0f; box-shadow: none; }
+.hs-nagi .chara-name::before, .hs-nagi .chara-name::after { color: #ffffff; text-shadow: none; }
+@media (max-width: 860px) { .hs-nagi .hs-chara { height: 118%; opacity: 1; } .hs-nagi .ng-q { font-size: 18px; } }
+
+/* トップの LV.1（デモ）/ LV.2（リアル）バナー（3 人共通） */
+.tlv-head { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .32em; color: #d9b54a; }
+.tlv-head::before, .tlv-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(217,181,74,.55)); }
+.tlv-head::after { transform: scaleX(-1); }
+.tlv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.tlv { --c: #b9bec8; --c2: #f3f5f8; position: relative; overflow: hidden; isolation: isolate; display: flex; min-height: 300px; border-radius: 18px; text-decoration: none !important; }
+.tlv { flex-direction: column; background: #101114; }
+/* 上の帯: LV.1 = 3 人の顔、LV.2 = だれもいない学園（まだ公開していない） */
+.tlv .bg { position: relative; flex: none; width: 100%; height: 240px; background: #000 url('img/chara/tren_back_band.webp?v=20261125') 50% 30% / cover no-repeat; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.tlv-2 .bg { background-image: url('img/chara/tren_shoulder_band.webp?v=20261125'); background-position: 50% 40%; }
+.tlv::before { content: none; }
+.tlv .tlv-in { margin-top: -78px; }
+.tlv-in { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding: 26px 28px; }
+.tlv-1 { border: 1px solid rgba(185,190,200,.7); box-shadow: 0 18px 40px rgba(0,0,0,.55); transition: transform .2s, box-shadow .2s; }
+.tlv-1::before { background: linear-gradient(90deg, rgba(12,13,16,.97) 0%, rgba(12,13,16,.88) 46%, rgba(12,13,16,.2) 100%); }
+.tlv-1:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--c), 0 22px 46px rgba(0,0,0,.6), 0 0 34px rgba(185,190,200,.3); }
+.tlv-2 { --c: #d9b54a; --c2: #fff1b8; border: 1px solid #2f3238; cursor: default; }
+.tlv-2 .bg { filter: grayscale(.35) brightness(.55); }
+.tlv-2::before { background: linear-gradient(90deg, rgba(10,11,14,.95), rgba(10,11,14,.6)), repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px); }
+.tlv-emb { --hx: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); position: relative; flex: none; align-self: flex-start; width: 104px; height: 119px; margin-bottom: 14px; clip-path: var(--hx); background: linear-gradient(160deg, #fff6cf 0%, var(--c2) 25%, var(--c) 55%, #3a3a3a 100%); }
+.tlv-emb .e-in { position: absolute; inset: 5px; clip-path: var(--hx); background: radial-gradient(120% 90% at 50% 15%, #23252c, #0b0c0f 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.tlv-emb small { font-family: "Orbitron", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: .32em; margin: 0 0 2px .32em; color: var(--c2); }
+.tlv-emb b { font-family: "Orbitron", sans-serif; font-weight: 900; font-size: 56px; background: linear-gradient(180deg, #fff 0%, var(--c2) 40%, var(--c) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tlv-2 .tlv-emb { opacity: .7; }
+.tlv-2 .tlv-emb b { background: none; color: transparent; -webkit-text-stroke: 2px #d9b54a; }
+.tlv-ea { display: block; font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 28px; line-height: 1.2; color: #f4f5f7; margin: 0 0 10px; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.tlv-ea .mk { font-size: .62em; letter-spacing: .14em; color: #c9ccd2; vertical-align: .16em; margin-right: 4px; }
+.tlv-ea .tlv-lvl { font-family: "Orbitron", sans-serif; font-size: .62em; letter-spacing: .06em; color: var(--c2); vertical-align: .14em; margin-left: 4px; }
+.tlv-2 .tlv-ea { color: #c9ccd2; } .tlv-2 .tlv-ea .tlv-lvl { color: #b8973c; }
+.tlv-tag { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-family: "Fredoka", "Zen Kaku Gothic New", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .14em; border-radius: 99px; padding: 4px 12px; margin-bottom: 12px; }
+.tlv-1 .tlv-tag { background: var(--c); color: #0b0c0e; }
+.tlv-2 .tlv-tag { border: 1px solid #575b63; color: #c3c6cd; background: rgba(0,0,0,.35); }
+.tlv-2 .tlv-tag::before { content: "🔒"; font-size: 11px; }
+.tlv-h { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 21px; color: #f4f5f7; margin: 0 0 6px; }
+.tlv-2 .tlv-h { color: #c9ccd2; }
+.tlv-p { font-size: 14px; line-height: 1.8; color: #d6d8dd; margin: 0 0 18px; max-width: 24em; min-height: 3.6em; }
+.tlv-2 .tlv-p { color: #9a9ea8; }
+.tlv-go { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; margin-top: auto; padding: 11px 22px; border-radius: 99px; background: linear-gradient(135deg, var(--c2), var(--c)); color: #0b0c0e; font-weight: 900; font-size: 15px; box-shadow: 0 6px 18px rgba(185,190,200,.35); }
+.tlv-go i { font-style: normal; transition: transform .2s; }
+.tlv-1:hover .tlv-go i { transform: translateX(4px); }
+.tlv-go.off { background: rgba(255,255,255,.06); color: #9a9ea8; border: 1px solid #3a3d44; box-shadow: none; }
+.tlv-tape { position: absolute; top: 28px; right: -46px; transform: rotate(35deg); width: 200px; text-align: center; padding: 6px 0; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .26em; color: #0b0c0e; background: repeating-linear-gradient(135deg, #d9b54a 0 12px, #9a7f2f 12px 24px); box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+.tlv-eas { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 4px; }
+.tlv-eas li { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 15px; letter-spacing: .02em; color: #eef0f3; }
+.tlv-eas li em { font-style: normal; color: var(--c2); }
+.tlv-eas li .lx { font-family: "Orbitron", sans-serif; font-size: .78em; letter-spacing: .06em; color: var(--c2); margin-left: 4px; }
+.tlv-2 .tlv-eas li .lx { color: #b8973c; }
+.tlv-2 .tlv-eas li { color: #aeb2ba; } .tlv-2 .tlv-eas li em { color: #b8973c; }
+/* LV.1（デモ）はシルバーで統一 */
+.tlv-1 { background: linear-gradient(160deg, #1f2227 0%, #141518 55%, #101114 100%); border-color: #c3c8d1; box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06), 0 0 26px rgba(195,200,209,.18); }
+.tlv-1 .tlv-eas li em, .tlv-1 .tlv-eas li .lx, .tlv-1 .tlv-ea .tlv-lvl { background: linear-gradient(180deg, #ffffff 0%, #d7dbe2 45%, #9aa0aa 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tlv-1 .tlv-h { color: #eef0f4; }
+.tlv-1 .tlv-go { background: linear-gradient(135deg, #ffffff 0%, #d7dbe2 45%, #9aa0aa 100%); }/* 「HAMA EA LV.1 / LV.2」を大きく、強く */
+.tlv-ea { font-size: 44px; line-height: 1.1; letter-spacing: .01em; margin: 0 0 14px; }
+.tlv-ea .mk { font-size: .5em; letter-spacing: .18em; vertical-align: .32em; }
+.tlv-ea .tlv-lvl { font-size: .78em; letter-spacing: .04em; margin-left: 8px; vertical-align: 0; }
+.tlv-1 .tlv-ea { background: linear-gradient(180deg, #ffffff 0%, #e6e9ee 45%, #a9afb9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 3px 10px rgba(195,200,209,.25)); }
+.tlv-2 .tlv-ea { background: linear-gradient(180deg, #fff6cf 0%, #e8c75e 45%, #9a7a2a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.tlv-1 .tlv-ea .mk, .tlv-2 .tlv-ea .mk { -webkit-text-fill-color: currentColor; color: #c9ccd2; }
+@media (max-width: 640px) { .tlv-ea { font-size: 34px; } }/* LV.2 はすべて金色 */
+.tlv-2 { border-color: #d9b54a; background: linear-gradient(160deg, #2a2414 0%, #17150f 55%, #100f0c 100%); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 26px rgba(217,181,74,.18); }
+.tlv-2 .tlv-emb { opacity: 1; }
+.tlv-2 .tlv-ea .mk { color: #d9b54a; }
+.tlv-2 .tlv-tag { border-color: #d9b54a; color: #f0d27a; background: rgba(217,181,74,.12); }
+.tlv-2 .tlv-h { color: #f0d27a; }
+.tlv-2 .tlv-eas li, .tlv-2 .tlv-eas li em, .tlv-2 .tlv-eas li .lx { color: #e8c75e; }
+.tlv-2 .tlv-p { color: #c9ccd2; }   /* 説明の文はシルバー */
+.tlv-2 .tlv-go.off { color: #e8c75e; border-color: #b8973c; background: rgba(217,181,74,.08); }/* 文字の大きさをそろえる（HAMA / EA / LV.1 を同じ大きさに。EA 名の行も G3・LV.1 を同じ大きさに） */
+.tlv-ea .mk, .tlv-ea .tlv-lvl { font-size: 1em; vertical-align: 0; letter-spacing: .02em; margin-right: 0; }
+.tlv-ea .tlv-lvl { font-family: "Zen Kaku Gothic New", sans-serif; margin-left: 2px; }
+.tlv-ea .mk { margin-right: 12px; }
+.tlv-1 .tlv-ea .mk { -webkit-text-fill-color: transparent; }
+.tlv-2 .tlv-ea .mk { -webkit-text-fill-color: transparent; }
+.tlv-eas li .lx { font-family: "Zen Kaku Gothic New", sans-serif; font-size: 1em; letter-spacing: .02em; margin-left: 6px; }.tlv-note { margin: 12px 2px 0; font-size: 12.5px; line-height: 1.7; color: #9a9ea8; }
+@media (max-width: 640px) {
+  .tlv-row { grid-template-columns: 1fr; gap: 14px; }
+  .tlv { min-height: 0; }
+  .tlv .bg { height: 200px; }
+  .tlv-2 .bg { background-position: 100% 40%; }   /* トレンの顔がテープにかからないように */
+  .tlv-tape { top: 18px; right: -58px; font-size: 10px; padding: 4px 0; }
+  .tlv-in { padding: 22px 20px; }
+  .tlv-emb { width: 86px; height: 98px; } .tlv-emb b { font-size: 46px; } .tlv-emb small { font-size: 12px; }
+  .tlv-ea { font-size: 23px; } .tlv-h { font-size: 18px; }
+  .tlv-p { min-height: 0; }
+  .tlv-1::before { background: linear-gradient(90deg, rgba(12,13,16,.96) 0%, rgba(12,13,16,.82) 58%, rgba(12,13,16,.35) 100%); }
+}
+</style>
+<style>
+h3.cat.xau{font-size:20px}
+.nw{white-space:nowrap}
+@media (max-width:640px){h3.cat.xau{font-size:17px}}
+/* カードの顔の大きさを JAPAN 版とそろえる（12-05 なおちゃん） */
+.card-chara{top:calc(50% - var(--eye) * var(--k) * var(--ks) * 100cqw)}
+.card.ea-tre .img,.card.ea-nami .img,.card.ea-mado .img{--ks:1.5}
 </style>
 </head>
 <body>
-<div class="box">
-  <img src="img/hama_logo.svg" alt="">
-  <div class="brand">HAMA EA学園</div>
-  <h1>ただいま準備中です</h1>
-  <p>ページを整えています。<br>しばらくしてから、もう一度ごらんください。</p>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="img/hama_logo.svg" alt="" width="34" height="34"><span>HAMA<span class="hn" style="color:#1c1e23" aria-hidden="true">N</span>EA学園</span></a>
+  <button class="menu-btn" type="button" aria-label="メニュー" aria-expanded="false" onclick="var h=this.closest('header');var o=h.classList.toggle('open');this.setAttribute('aria-expanded',o)"><span></span><span></span><span></span></button>
+  <nav class="menu">
+    <a href="index.html" class="on">TOP</a>
+    <a href="news.html">NEWS</a>
+    <a href="story.html">STORY</a>
+    <div class="dd"><button class="dd-btn" type="button" aria-haspopup="true" aria-expanded="false" onclick="var d=this.parentNode;var o=d.classList.toggle('open');this.setAttribute('aria-expanded',o)">EA<span class="dd-ar">▾</span></button><div class="dd-menu"><a href="tre.html">TREND G3</a><a href="nami.html">NAMITORE G4</a><a href="mado.html">MADOUME G7</a><a href="nagi.html">NAGI LV5</a></div></div>
+    <a href="setup.html">SETUP</a>
+    <a href="license.html">LICENSE</a>
+    <a href="report.html">REPORT</a>
+    <a href="app.html">REMOTE</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+</div></header>
+
+<div class="hslider" id="hslider" aria-roledescription="carousel" aria-label="HAMA EA の紹介">
+ <div class="hs-track">
+  <a class="hs-slide hs-top is-on" href="story.html" style="--c:#a8781a;--c2:#d9b54a" aria-roledescription="slide" aria-label="1 / 5">
+   <img class="tw-img" src="img/chara/top_walk_trio.webp?v=20261128b" alt="公園の道を歩いて学園へ向かう、うめちゃん・なみ・トレン">
+   <div class="wrap hs-in tw-in">
+    <img class="tb-logo" src="img/hama_logo.svg" alt="HAMA">
+    <h1 class="tb-title"><span class="g">HAMA EA学園</span></h1>
+    <p class="tb-lead">ここは、EA の<b>パイロット</b>を育てる学園。<br>生徒たちは毎日、<b class="gd">「EAマスター」</b>をめざして操縦の練習をしています。</p>
+    <span class="hs-more">STORY →</span>
+   </div>
+  </a>
+  <a class="hs-slide hs-ea hs-chara-left" href="tre.html" style="--c:#d9b54a;--c2:#fff1b8" aria-roledescription="slide" aria-label="2 / 5">
+   <div class="hs-bg" style="background-image:url(img/trend_cover.jpg)"></div>
+   <img class="hs-chara" src="img/chara/tren_full.webp?v=20261125" alt="">
+   <span class="chara-name hs-name" aria-hidden="true">TOREN</span>
+   <div class="wrap hs-in">
+    <span class="hs-nick">トレンド追従</span>
+    <p class="hs-title">HAMA TREND G3</p>
+    <p class="hs-desc">トレンドの間だけ、その方向に、<br>決まった間隔でポジションを足していく<span class="nw">トレンド EA</span></p>
+    <span class="hs-more">VIEW MORE →</span>
+   </div>
+  </a>
+  <a class="hs-slide hs-ea hs-chara-left hs-nami" href="nami.html" style="--c:#4dc3ff;--c2:#bfe9ff" aria-roledescription="slide" aria-label="3 / 5">
+   <div class="hs-bg" style="background-image:url(img/namitore_cover.jpg)"></div>
+   <img class="hs-chara" src="img/chara/nami_full.webp?v=20261125" alt="なみ">
+   <span class="chara-name hs-name" aria-hidden="true">NAMI</span>
+   <div class="wrap hs-in">
+    <span class="hs-nick">レンジ（逆張り）</span>
+    <p class="hs-title">HAMA NAMITORE G4</p>
+    <p class="hs-desc">攻めと守りの「ダブルロジック」で、<br>金の“波”をとらえる<span class="nw">レンジ EA</span></p>
+    <span class="hs-more">VIEW MORE →</span>
+   </div>
+  </a>
+  <a class="hs-slide hs-ea hs-chara-left hs-mado" href="mado.html" style="--c:#4fc27f;--c2:#c9f2d9" aria-roledescription="slide" aria-label="4 / 5">
+   <div class="hs-bg" style="background-image:url(img/madoume_cover_chart.jpg)"></div>
+   <img class="hs-chara" src="img/chara/ume_full.webp?v=20261125" alt="うめちゃん">
+   <span class="chara-name hs-name" aria-hidden="true">UME</span>
+   <div class="wrap hs-in">
+    <span class="hs-nick">押し目の積み増し</span>
+    <p class="hs-title">HAMA MADOUME G7</p>
+    <p class="hs-desc">大きな流れに乗って、<br>「窓」への押し目を少しずつ拾う<span class="nw">ゴールド EA</span></p>
+    <span class="hs-more">VIEW MORE →</span>
+   </div>
+  </a>
+  <a class="hs-slide hs-ea hs-chara-left hs-nagi" href="nagi.html" style="--c:#0b0c0f;--c2:#0b0c0f" aria-roledescription="slide" aria-label="5 / 5">
+   <img class="hs-chara" src="img/chara/nagi_angry_big.webp?v=20261126" alt="なぎ">
+   <span class="chara-name hs-name" aria-hidden="true">NAGI</span>
+   <div class="wrap hs-in">
+    <span class="hs-nick">完全自由設計</span>
+    <p class="hs-title">HAMA NAGI LV5</p>
+    <p class="ng-q"><b>あたしは、<br>好きに<br>飛びたいの！</b>自由にやらせて！</p>
+    <span class="hs-more">VIEW MORE →</span>
+   </div>
+  </a>
+ </div>
+ <div class="hs-ctl">
+  <button class="hs-arrow" type="button" data-go="-1" aria-label="前へ">‹</button>
+  <div class="hs-dots" role="tablist"><button type="button" class="on" aria-label="1"></button><button type="button" aria-label="2"></button><button type="button" aria-label="3"></button><button type="button" aria-label="4"></button><button type="button" aria-label="5"></button></div>
+  <button class="hs-arrow" type="button" data-go="1" aria-label="次へ">›</button>
+ </div>
 </div>
+<script>
+(function () {
+  var root = document.getElementById('hslider'); if (!root) return;
+  var slides = root.querySelectorAll('.hs-slide'), dots = root.querySelectorAll('.hs-dots button'), i = 0, t = null;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n) {
+    var prev = i; i = (n + slides.length) % slides.length;
+    for (var q = 0; q < slides.length; q++) slides[q].classList.remove('was-on');
+    if (prev !== i) { slides[prev].classList.add('was-on'); setTimeout(function (s) { return function () { s.classList.remove('was-on'); }; }(slides[prev]), 900); }
+    for (var k = 0; k < slides.length; k++) { slides[k].classList.toggle('is-on', k === i); slides[k].setAttribute('aria-hidden', k === i ? 'false' : 'true'); slides[k].tabIndex = k === i ? 0 : -1; dots[k].classList.toggle('on', k === i); }
+  }
+  function play() { stop(); if (!still) t = setInterval(function () { show(i + 1); }, 8000); }
+  function stop() { if (t) { clearInterval(t); t = null; } }
+  for (var k = 0; k < dots.length; k++) (function (k) { dots[k].addEventListener('click', function () { show(k); play(); }); })(k);
+  root.querySelectorAll('.hs-arrow').forEach(function (b) { b.addEventListener('click', function () { show(i + Number(b.getAttribute('data-go'))); play(); }); });
+  root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', play);
+  root.addEventListener('focusin', stop); root.addEventListener('focusout', play);
+  var x0 = null;
+  root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+  root.addEventListener('touchend', function (e) { if (x0 !== null) { var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); } x0 = null; play(); });
+  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
+  show(0); play();
+})();
+</script>
+
+<main>
+<style>
+/* スライドの下の、かるいストーリー（なおちゃん 2026-11-28「スライド下にストーリーを軽く入れよう」） */
+#story-mini { padding-top: 48px; }
+#story-mini .sm-box { max-width: 960px; margin: 0 auto; padding: 26px 28px; border: 1px solid #2a2c31; border-left: 3px solid #d9b54a; border-radius: 16px; background: rgba(17,18,22,.85); }
+#story-mini .sm-k { display: block; font-size: 12px; letter-spacing: .2em; color: #d9b54a; margin-bottom: 8px; }
+#story-mini h2 { margin: 0 0 12px; font-size: clamp(18px, 2vw, 22px); }
+#story-mini p { margin: 0 0 8px; color: #c4c8d0; line-height: 1.9; }
+#story-mini p b { color: #f2f3f5; }
+@media (max-width: 640px) { #story-mini br.pc { display: none; } }
+#story-mini .sm-more { display: inline-block; margin-top: 8px; color: #d9b54a; font-weight: 700; }
+@media (max-width: 640px) { #story-mini { padding-top: 28px; } #story-mini .sm-box { padding: 20px 18px; } }
+</style>
+<section id="story-mini"><div class="wrap">
+  <div class="sm-box">
+    <span class="sm-k">STORY</span>
+    <h2>HAMA EA学園</h2>
+    <p>ここは、EA の<b>パイロット</b>を育てる学園。<br>生徒たちは日々、<b>「EAマスター」</b>のレベルアップをめざして操縦の練習をしています。</p>
+    <p>EA は、学園が用意した<b>「機体」</b>。生徒たちは、担当の機体を操縦するパイロットです。<br>学年も卒業もありません。シミュレーター（デモ口座）で練習をかさね、試験に合格すると<br class="pc">LV.2 からの機体、リアルの操縦免許をもつ<b>「EAマスター」</b>になれます。</p>
+    <a class="sm-more" href="story.html">STORY を読む →</a>
+  </div>
+</div></section>
+<style>
+/* TOP の動画（2026-11-28） */
+#movie { padding: 16px 0; }   /* 12-03 なおちゃん「上下の余白調整」: 上と下を同じ幅に（前後の箱の 56px と足して 72px ずつ） */
+#movie .mv { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 0;   /* 12-03 なおちゃん「周囲が丸いとチャートの色のふちが切れる」: 角を丸くしない */ overflow: hidden; border: 1px solid #2a2c31; background: #0b0c0f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+#movie .mv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#movie .mv .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aeb4bf; font-size: 15px; letter-spacing: .1em;
+  background: repeating-linear-gradient(135deg, #15161b 0 18px, #111216 18px 36px); }
+@media (max-width: 640px) { #movie { padding: 8px 0; } #movie .mv { border-radius: 0; } }
+</style>
+<section id="movie"><div class="wrap">
+  <div class="mv"><iframe id="hama-movie" src="https://www.youtube-nocookie.com/embed/1UbX00ZQbvE?rel=0&amp;modestbranding=1&amp;playsinline=1&amp;cc_load_policy=0&amp;iv_load_policy=3&amp;enablejsapi=1" title="HAMA EA学園" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+</div>
+<script>
+(function () {
+  function off(p) { try { p.setOption("captions", "track", {}); p.setOption("cc", "track", {}); } catch (e) {}
+    try { p.unloadModule("captions"); p.unloadModule("cc"); } catch (e) {} }
+  window.onYouTubeIframeAPIReady = function () {
+    var p = new YT.Player("hama-movie", { events: {
+      onReady: function () { off(p); },
+      onStateChange: function (e) { if (e.data === 1 || e.data === 3) off(p); },
+      onApiChange: function () { off(p); } } });
+  };
+  var s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+})();
+</script></section>
+<section id="ea"><div class="wrap">
+  <h2 class="big-h">ルールで動く、<br class="sp">MT5 の自動売買 EA</h2>
+  <p class="sub">それぞれの EA は、得意な相場や不得意な相場が異なります。複数を組み合わせて使うこともできます。</p>
+  <p class="wait-note"><b>条件がそろうまで、じっと待つ EA です。</b><br>HAMA の EA は、決められた条件がそろったときだけエントリーします。短い時間にエントリーと決済を何度もくり返すタイプの EA ではないので、取引のない日が続くこともあります。</p>
+  <h3 class="cat xau">海外口座限定　ゴールド（XAUUSD）</h3>
+  <div class="cards rows">
+    <a class="card ea-tre" href="tre.html">
+      <div class="img" style="background-image:url(img/trend_cover.jpg)"><img class="card-chara" src="img/chara/tren_serious.webp?v=20261125" alt=""><span class="chara-name card-name" aria-hidden="true">TOREN</span></div>
+      <div class="body">
+        <span class="nick">トレンド追従</span>
+        <h3>HAMA TREND G3</h3>
+        <p>トレンドの間だけ、その方向に、<br>決まった間隔でポジションを足していく<span class="nw">トレンド EA</span></p>
+        <span class="more">VIEW MORE <i>→</i></span>
+      </div>
+    </a>
+    <a class="card ea-nami" href="nami.html">
+      <div class="img" style="background-image:url(img/namitore_cover.jpg)"><img class="card-chara" src="img/chara/nami_front.webp?v=20261125" alt=""><span class="chara-name card-name" aria-hidden="true">NAMI</span></div>
+      <div class="body">
+        <span class="nick">レンジ（逆張り）</span>
+        <h3>HAMA NAMITORE G4</h3>
+        <p>攻めと守りの「ダブルロジック」で、金の“波”をとらえる<span class="nw">レンジ EA</span></p>
+        <span class="more">VIEW MORE <i>→</i></span>
+      </div>
+    </a>
+    <a class="card ea-mado" href="mado.html">
+      <div class="img" style="background-image:url(img/madoume_cover_chart.jpg)"><img class="card-chara" src="img/chara/ume_front.webp?v=20261125" alt=""><span class="chara-name card-name" aria-hidden="true">UME</span></div>
+      <div class="body">
+        <span class="nick">押し目の積み増し</span>
+        <h3>HAMA MADOUME G7</h3>
+        <p>大きな流れに乗って、「窓」への押し目を少しずつ拾う<span class="nw">ゴールド EA</span></p>
+        <span class="more">VIEW MORE <i>→</i></span>
+      </div>
+    </a>
+  </div>
+</div></section>
+
+<section class="demo-cta"><div class="wrap">
+  <div class="tlv-head" id="lv">MACHINE LEVEL</div>
+  <div class="tlv-row">
+    <a class="tlv tlv-1" href="https://docs.google.com/forms/d/e/1FAIpQLSf8H6h7YXvSKtmAkEUsznZhGlMEkDStE0AxXju_L376AC1hSw/viewform" target="_blank" rel="noopener">
+      <span class="bg" aria-hidden="true"></span>
+      <span class="tlv-in">
+        <span class="tlv-emb"><span class="e-in"><small>LV</small><b>1</b></span></span>
+        <span class="tlv-ea"><span class="mk">HAMA</span>EA <span class="tlv-lvl">LV.1</span></span>
+        <span class="tlv-tag">DEMO OK</span>
+        <span class="tlv-h">まずは無料でお試し</span>
+        <ul class="tlv-eas"><li>HAMA TREND <em>G3</em> <span class="lx">LV.1</span></li><li>HAMA NAMITORE <em>G4</em> <span class="lx">LV.1</span></li><li>HAMA MADOUME <em>G7</em> <span class="lx">LV.1</span></li></ul>
+        <span class="tlv-p">LV.1 の機体は、まだ試験に合格していない練習機です。どの EA も、デモ口座で 30 日間、無料でお試しいただけます。デモ用のライセンスキー（すべての EA 共通）を、すぐにメールでお送りします。</span>
+        <span class="tlv-go">デモを申し込む <i>→</i></span>
+      </span>
+    </a>
+    <div class="tlv tlv-2" aria-disabled="true">
+      <span class="bg" aria-hidden="true"></span>
+      <span class="tlv-tape" aria-hidden="true">COMING SOON</span>
+      <span class="tlv-in">
+        <span class="tlv-emb"><span class="e-in"><small>LV</small><b>2</b></span></span>
+        <span class="tlv-ea"><span class="mk">HAMA</span>EA <span class="tlv-lvl">LV.2</span></span>
+        <span class="tlv-tag">試験中</span>
+        <span class="tlv-h">リアル口座でのご利用</span>
+        <ul class="tlv-eas"><li>HAMA TREND <em>G3</em> <span class="lx">LV.2</span></li><li>HAMA NAMITORE <em>G4</em> <span class="lx">LV.2</span></li><li>HAMA MADOUME <em>G7</em> <span class="lx">LV.2</span></li></ul>
+        <span class="tlv-p">性能アップした機体は、リアル口座でのご利用を予定しています。ただいま準備中です。公開したら NEWS でお知らせします。</span>
+        <span class="tlv-go off">試験合格をお待ちください</span>
+      </span>
+    </div>
+  </div>
+  <p class="tlv-note">※ 同じシリーズの LV.1 と LV.2 は、同時にご使用いただけません。</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>HAMA EA REPORT</h2>
+  <p class="sub">HAMA の EA には、口座の成績をまとめて見られる成績表が付いています。</p>
+  <div class="cards rows">
+    <a class="card ea-report" href="report.html">
+      <div class="img mon"><img src="img/report_monitor.png" alt="成績表の画面のイメージ（架空の数値）" loading="lazy"></div>
+      <div class="body">
+        <span class="nick">成績表（すべての EA 共通）</span>
+        <h3>HAMA <span style="color:#d9b54a">EA</span> REPORT</h3>
+        <p>EA ごと・銘柄ごとの損益、手動（裁量）の取引、<br>口座残高の動きを、グラフで一目で確かめられます。</p>
+        <span class="more">VIEW MORE <i>→</i></span>
+      </div>
+    </a>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>HAMA EA REMOTE</h2>
+  <p class="sub">HAMA の EA は、外出先からスマホで、ようすを確かめられます。</p>
+  <div class="cards rows">
+    <a class="card ea-remote" href="app.html">
+      <div class="img"><img src="img/remote_phones_r.png?v=20261125b" alt="HAMA EA REMOTE の画面のイメージ（架空の数値）" loading="lazy"></div>
+      <div class="body">
+        <span class="nick">スマホで見る（すべての EA 共通）</span>
+        <h3>HAMA <span style="color:#ff4f9a">EA REMOTE</span></h3>
+        <p>EA のようすと損益を、外出先からスマホで。<br>ロットの量の切り替えもできて、<br>EA が止まったら、お知らせで知らせます。</p>
+        <span class="more">VIEW MORE <i>→</i></span>
+      </div>
+    </a>
+  </div>
+</div></section>
+</main>
+
+<!-- 12-03 なおちゃん「上に戻るボタンを共通で」 -->
+<p id="to-top" style="text-align:center;margin:40px 0 24px"><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border:1px solid #d9b54a;border-radius:999px;color:#d9b54a;text-decoration:none;font-weight:700;font-size:15px;line-height:1">▲ ページの上へもどる</a></p>
+<footer><div class="wrap">
+  <p class="disc">投資にはリスクがあります。EA は利益を約束するものではなく、過去の検証結果は将来の成績を保証しません。本ソフトは投資助言ではありません。売買の判断・設定・資金の管理は、ご自身の責任で行ってください。</p>
+  <span>© 2026 HAMA</span>
+</div></footer>
 </body>
 </html>
