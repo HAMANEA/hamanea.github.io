@@ -190,7 +190,10 @@ details[open] .ch{transform:rotate(90deg)}
 .skb .note{font-size:11px;color:var(--sub);margin-top:2px}
 .skb .tg{font-size:12px;font-weight:700;border:1px solid var(--c);border-radius:8px;padding:2px 8px;color:var(--c);white-space:nowrap}
 .skb.fire{background:var(--c)}.skb.fire .nm,.skb.fire .note,.skb.fire .tg{color:var(--inv);border-color:var(--inv)}
-.skb.off{opacity:.55}
+.skb.off>span:first-child,.skb.off .tg{opacity:.55}
+/* 12-15 なおちゃん「パネルと同じ枠」: 技の ON・OFF は技の枠の中に（ボタンの欄には出さない） */
+.skb .skr{display:flex;align-items:center;gap:8px;flex:none}
+.skb.fire .sw.on{background:var(--inv)}.skb.fire .sw.on::after{background:var(--c)}
 /* 12-07 スマホ v2: 見守り中・口座の余裕バー・ポジションの建値/SL/TP・成績・決済の一覧 */
 .watch{font-size:11.5px;color:var(--ok);margin:-2px 0 6px;display:flex;align-items:center;gap:6px}
 .watch i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:wpulse 1.6s infinite}
@@ -447,7 +450,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261214c';
+const PAGE_VER = '20261215a';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -925,7 +928,9 @@ function skCard(u) {
   const ks = parseSk(u);
   if (!ks.length) return '';
   const tag = k => !k.on || k.st === 'off' ? 'OFF' : k.st === 'fire' ? '発動' : '待機';
-  return `<div class="card"><h2>技</h2>` + ks.map(k => `<div class="skb ${!k.on || k.st === 'off' ? 'off' : k.st === 'fire' ? 'fire' : ''}"><span><div class="nm">♦ ${esc(k.name)} ♦</div>${k.note ? `<div class="note">${esc(k.note)}</div>` : ''}</span><span class="tg">${tag(k)}</span></div>`).join('') + `</div>`;
+  const sw = swMap(u), w = u.want || {}; String(w.sw || '').split(';').forEach(x => { const q = x.split('='); if (q[0]) sw[q[0]] = q[1]; });   // 送ったところは、送った向きで見せる
+  return `<div class="card"><h2>技</h2>` + ks.map((k, i) => { const on = sw['k' + i] !== undefined ? sw['k' + i] === '1' : k.on;
+    return `<div class="skb ${!k.on || k.st === 'off' ? 'off' : k.st === 'fire' ? 'fire' : ''}"><span><div class="nm">♦ ${esc(k.name)} ♦</div>${k.note ? `<div class="note">${esc(k.note)}</div>` : ''}</span><span class="skr"><span class="tg">${tag(k)}</span><button class="sw ${on ? 'on' : ''}" data-sw="k${i}" data-nm="${esc(k.name)}" aria-label="${esc(k.name)} の ON・OFF"></button></span></div>`; }).join('') + `</div>`;
 }
 // 6. ポジション 1 本ずつ（v2 は建値・SL・TP つき。前の EA は向き・ロット・損益だけ）
 function posCard(u, c) {
@@ -979,9 +984,9 @@ function hxCard(u, c) {
 }
 // 9. ボタン（技・買い・売り・新規エントリー・指標停止・ロット）。攻めのロットと全部決済はスマホからはしない
 function btnCard(u, en, lot) {
-  const sw = swMap(u), ks = parseSk(u), w = u.want || {}; String(w.sw || '').split(';').forEach(x => { const q = x.split('='); if (q[0]) sw[q[0]] = q[1]; });   // 送ったところは、送った向きで見せる
+  const sw = swMap(u), w = u.want || {}; String(w.sw || '').split(';').forEach(x => { const q = x.split('='); if (q[0]) sw[q[0]] = q[1]; });   // 送ったところは、送った向きで見せる
   const row = (nm, sub, key, on) => `<div class="row set"><span>${nm}<div class="lbl">${sub}</div></span><button class="sw ${on ? 'on' : ''}" data-sw="${key}" data-nm="${esc(nm)}"></button></div>`;
-  let h = ks.map((k, i) => row(esc(k.name), '技の ON・OFF', 'k' + i, sw['k' + i] !== undefined ? sw['k' + i] === '1' : k.on)).join('');
+  let h = '';   // 12-15: 技の ON・OFF は「技」の枠の中（skCard）
   if (sw.b !== undefined) h += row('買い', '新しい買いを入れる', 'b', sw.b === '1');
   if (sw.s !== undefined) h += row('売り', '新しい売りを入れる', 's', sw.s === '1');
   h += `<div class="row set"><span>新規エントリー<div class="lbl">OFF でいまのポジションだけ見守る</div></span><button class="sw ${en ? 'on' : ''}" id="entsw"></button></div>`;
