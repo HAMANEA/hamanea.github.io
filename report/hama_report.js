@@ -609,7 +609,7 @@ document.getElementById("pwhole").onclick = () => { pWhole = !pWhole; render(); 
 document.getElementById("prev").onclick = () => { if (vmode === "y") { if (yi > 0) { yi--; render(); } } else if (mi > 0) { mi--; selDay = null; render(); } };
 document.getElementById("next").onclick = () => { if (vmode === "y") { if (yi < years.length - 1) { yi++; render(); } } else if (mi < months.length - 1) { mi++; selDay = null; render(); } };
 
-document.getElementById("meta").innerHTML = `作成 ${D.generated}（${D.tz}）・ 口座通貨 ${D.currency} ・ <a href="https://hamanea.github.io/report.html" target="_blank" rel="noopener" style="color:var(--gold)">成績表の見方 ›</a>`;
+document.getElementById("meta").innerHTML = `作成 ${D.generated}（${D.tz}）・ 口座通貨 ${D.currency} ・ <a href="https://hama-ea.com/report.html" target="_blank" rel="noopener" style="color:var(--gold)">成績表の見方 ›</a>`;
 document.getElementById("foot").innerHTML =
   "損益はスワップ・手数料を含みます（入出金は含みません）。日付はブローカーのサーバー時間で区切っています。<br>" +
   "買い／売りは決済したポジションの向きです。勝率は、決済まで済んだポジションのうちプラスで閉じた割合です（1 本を何回かに分けて決済したときは 1 本と数えます）。最大含み損は、その日に保有していたポジションの合計含み損のいちばん深い値を、1 分足の高値・安値から計算した目安です。最大含み益は、その日に保有していたポジションの合計含み益のいちばん高い値で、同じく 1 分足から計算した目安です（新しい版の EA から）。<br>" +
@@ -617,7 +617,7 @@ document.getElementById("foot").innerHTML =
   "PF（プロフィットファクター）= 総利益 ÷ 総損失。RF（リカバリーファクター）= 純損益 ÷ 最大ドローダウン（その期間で損益の累計が山から谷へいちばん下がった額。日中の含み損も含む目安）。利益が出ていないときは −、損失が 1 度もないときは ∞ です。成績表は過去の取引の記録で、これからの成績を示すものではありません。<br>" +
   "EA は名前で選びます。名前は「✎ 名前を変える」で変えられ、このブラウザが覚えます。ほかの EA と同じ名前にすると、まとめて集計します（まとめたときの最大含み損は、それぞれの合計の目安です）。<br>" +
   "このページは EA の「成績」ボタンを押した時点の内容です。新しい取引を反映するには、もう一度ボタンを押してください。<br>" +
-  "画面の見方・言葉の意味は、ホームページの <a href=\"https://hamanea.github.io/report.html\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--gold)\">成績表の見方</a> をご覧ください。";
+  "画面の見方・言葉の意味は、ホームページの <a href=\"https://hama-ea.com/report.html\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--gold)\">成績表の見方</a> をご覧ください。";
 
 load(); mi = months.length - 1; yi = years.length - 1; applyColor(); render();
 

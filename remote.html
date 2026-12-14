@@ -447,7 +447,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['攻め', '標準', '守り'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261214b';
+const PAGE_VER = '20261214c';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -612,7 +612,7 @@ async function openHs() {
   const safari = IS_IOS && !/CriOS|FxiOS|EdgiOS|OPiOS|Line\//.test(navigator.userAgent);
   let h;
   if (IS_STANDALONE()) h = '<p class="small">もうホーム画面から開いています。追加はいりません。</p>';
-  else if (IS_IOS && !safari) h = '<p style="font-size:14px;margin:6px 0">iPhone でホーム画面に追加できるのは、<b>Safari</b> だけです。</p><ol class="hsteps"><li>このページのアドレスをコピーします<br><small style="color:var(--sub)">hamanea.github.io/remote.html</small></li><li><b>Safari</b> を開いて、アドレスを貼りつけて開きます</li><li>Safari で、もう一度この「ホーム画面に追加」を開きます</li></ol>';
+  else if (IS_IOS && !safari) h = '<p style="font-size:14px;margin:6px 0">iPhone でホーム画面に追加できるのは、<b>Safari</b> だけです。</p><ol class="hsteps"><li>このページのアドレスをコピーします<br><small style="color:var(--sub)">hama-ea.com/remote.html</small></li><li><b>Safari</b> を開いて、アドレスを貼りつけて開きます</li><li>Safari で、もう一度この「ホーム画面に追加」を開きます</li></ol>';
   else if (IS_IOS) h = `<ol class="hsteps"><li>画面の下（または上）にある <b>共有ボタン</b> ${ICON_SHARE} を押します</li><li>出てきた一覧を少し下へスクロールして、<b>「ホーム画面に追加」</b> ${ICON_PLUS} を押します</li><li>右上の <b>「追加」</b> を押します</li><li>ホーム画面に <b>HAMA</b> のアイコンができます。次からは、そこから開きます</li></ol>`;
   else h = `<ol class="hsteps"><li>Chrome の右上の <b>︙</b> ${ICON_DOTS} を押します</li><li><b>「ホーム画面に追加」</b>（または「アプリをインストール」）を押します</li><li><b>「追加」</b>（または「インストール」）を押します</li><li>ホーム画面に <b>HAMA</b> のアイコンができます。次からは、そこから開きます</li></ol>`;
   $('hsbody').innerHTML = h + '<p class="small" style="margin:8px 0 4px">※ ホーム画面から開いたときは、はじめに 1 回だけ、ログインとパスコードを決めることがあります。</p>';
