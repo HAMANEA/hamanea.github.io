@@ -220,6 +220,13 @@ details[open] .ch{transform:rotate(90deg)}
 .stbar i{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--tx);border-radius:2px}
 .stlb{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);margin-top:2px}
 .seg button:disabled{opacity:.35}
+/* 12-20 見るだけ: 設定の ON・OFF の札、ロットの並び（押せない）、CONTROL MODE の ■ ランプ */
+.vtg{flex:none;font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:3px 10px;color:var(--sub);white-space:nowrap}
+.vtg.ok{color:var(--ok);border-color:var(--ok)}
+.vseg span{flex:1;text-align:center;color:var(--sub);padding:8px 0;border-radius:9px;font-size:14px}
+.vseg span.on{background:var(--c,var(--btn));color:var(--inv);font-weight:700}
+.lamp{font-style:normal}.lamp.ok{color:var(--ok)}.lamp.warn{color:var(--wait)}.lamp.bad{color:var(--red)}
+.ea .cm{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.45}
 .err{color:var(--red);font-size:13px;min-height:1.6em;margin:-6px 0 8px}
 .okmsg{color:var(--ok);font-size:13px}
 .pos .row{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -430,10 +437,10 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="set"><div>EA がオフラインになったとき（戻ったときも）</div><div class="seg nseg" data-p="stop"><button data-v="1">メール＋アプリ</button><button data-v="0">アプリだけ</button></div></div>
 <div class="set"><div>EA が起動・再起動したとき</div><div class="seg nseg" data-p="start"><button data-v="1">メール＋アプリ</button><button data-v="0">アプリだけ</button></div></div>
 <div class="set"><div>「自動売買」が OFF・ON になったとき</div><div class="seg nseg" data-p="auto"><button data-v="1">メール＋アプリ</button><button data-v="0">アプリだけ</button></div></div>
-<div class="set"><div>スマホからの設定が切り替わったとき</div><div class="seg nseg" data-p="cfg"><button data-v="1">メール＋アプリ</button><button data-v="0">アプリだけ</button></div></div>
+<!-- 12-20 見るだけ: 「スマホからの設定が切り替わったとき」はもう起きないので出さない -->
 <div class="set"><div class="lbl">オフラインと判断するまで</div>
 <div class="seg" id="minseg" style="margin-top:8px"><button data-m="5">5 分</button><button data-m="10">10 分</button><button data-m="30">30 分</button></div></div>
-<p class="small">※ MT5 のスマホアプリの通知（MetaQuotes ID）を設定すると、起動・「自動売買」OFF・設定の切り替えは、EA からすぐプッシュ通知でも届きます。</p>
+<p class="small">※ MT5 のスマホアプリの通知（MetaQuotes ID）を設定すると、起動・「自動売買」OFF は、EA からすぐプッシュ通知でも届きます。</p>
 </div>
 </div>
 
@@ -447,10 +454,10 @@ const EA_ORDER = ['TRE', 'TRE2', 'TRE3', 'TRE4', 'NAMI', 'NAMI2', 'NAMI3', 'NAMI
 // 口座のサーバー名（EA が知らせてくる名前。いちばん新しく連絡があった EA のもの）
 const srvOf = g => { const x = g.filter(u => u.srv).sort((a, b) => (b.seen || 0) - (a.seen || 0))[0]; return x ? x.srv : ''; };
 const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt lv${d}">${t}</span>`);
-const LOTN = ['攻め', '標準', '守り'];
+const LOTN = ['HIGH', 'MID', 'LOW'];   // 12-20 なおちゃん: 攻め→HIGH・標準→MID・守り→LOW（EA が送る値は 0/1/2 のまま）
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261215a';
+const PAGE_VER = '20261220c';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -810,7 +817,7 @@ function renderHome() {
   const order = EA_ORDER;
   us.sort((a, b) => order.indexOf(a.ea) - order.indexOf(b.ea));
   const card = u => { const e = EA[u.ea] || [u.ea, 'tre'], st = status(u), d = u.s ? u.s.opn : '', dd = u.s ? u.s.day : '';
-    return `<button class="ea${u.old ? ' old' : ''}" style="--c:var(--${e[1]})" data-u="${u.unit}"><span class="bar"></span><span><div class="nm">${nmH(e[0])}</div><div class="st ${st[0]}"><i></i>${st[1]}</div>${st[1] !== 'オフライン' && detailOf(u) ? `<div class="dt">${esc(detailOf(u).split('\n')[0])}</div>` : ''}</span><span><div class="lbl" style="text-align:right">含み損益</div><div class="pl ${cls(d)}">${money(d, c)}</div><div class="pls" style="text-align:right">決済 <b class="${cls(dd)}">${money(dd, c)}</b></div></span><span class="ch">›</span></button>`; };
+    return `<button class="ea${u.old ? ' old' : ''}" style="--c:var(--${e[1]})" data-u="${u.unit}"><span class="bar"></span><span><div class="nm">${nmH(e[0])}</div><div class="st ${st[0]}"><i></i>${st[1]}</div>${st[1] !== 'オフライン' && detailOf(u) ? `<div class="dt">${esc(detailOf(u).split('\n')[0])}</div>` : ''}${cmLine(u)}</span><span><div class="lbl" style="text-align:right">含み損益</div><div class="pl ${cls(d)}">${money(d, c)}</div><div class="pls" style="text-align:right">決済 <b class="${cls(dd)}">${money(dd, c)}</b></div></span><span class="ch">›</span></button>`; };
   olds.sort((a, b) => order.indexOf(a.ea) - order.indexOf(b.ea));
   $('ealist').innerHTML = us.map(card).join('') + (olds.length ? `<button class="oldtg" id="oldtg">${showOld ? '▲' : '▼'} 前に動いていた EA（${olds.length}）<small>載せかえる前の記録です。ふだんは見なくて大丈夫です</small></button>` + (showOld ? olds.map(card).join('') : '') : '');
   const tg = $('oldtg'); if (tg) tg.onclick = () => { showOld = !showOld; renderHome(); };
@@ -843,28 +850,27 @@ function renderDetail() {
   if (!u) { show('home'); return; }
   const e = EA[u.ea] || [u.ea, 'tre'], s = u.s || {}, st = status(u), c = s.cur;
   $('dacc').textContent = (u.demo ? 'デモ口座' : 'リアル口座') + ' ****' + u.acc.slice(-4) + (u.srv ? ' ・ ' + u.srv : '');
-  const lot = u.want && u.want.lot !== '' ? Number(u.want.lot) : Number(s.lot);
-  const wen = u.want && u.want.en ? u.want.en.charAt(0) : '';
-  const en = wen === '0' || wen === '1' ? wen === '1' : String(s.en || '').charAt(0) !== '0';
+  // 12-20 見るだけ: EA から届いた「いまの状態」だけを見せる（スマホから送った命令は使わない）
+  const lot = Number(s.lot);
+  const en = String(s.en || '').charAt(0) !== '0';
   const off = u.old || st[1] === 'オフライン';
   $('dbody').innerHTML = `<div style="--c:var(--${e[1]})">
   <div class="dh"><span class="nm">${nmH(e[0])}</span><span class="st ${st[0]}"><i></i>${st[1]}</span></div>
   ${off ? '' : '<div class="watch"><i></i>EAと通信中</div>'}
-  ${off ? `<div class="oldnote">この EA からは、いま連絡が来ていません。下の数字は、最後に届いたようすです（${ago(u.seen)}）。<br>ボタンは、この EA が MT5 でまた動き出したときに届きます。急ぐときは、MT5 から直接操作してください。</div>` : ''}
+  ${off ? `<div class="oldnote">この EA からは、いま連絡が来ていません。下の数字は、最後に届いたようすです（${ago(u.seen)}）。<br>急ぐときは、パソコンの MT5 から直接操作してください。</div>` : ''}
   <div class="today dtoday">${today()}</div>
   ${plCard(u, c)}
   ${posCard(u, c)}
   ${stCard(u, st, en, lot)}
+  ${cmCard(u)}
   ${acCard(u, c)}
   ${skCard(u)}
   ${detailOf(u) ? `<div class="card"><h2>${off ? '最後に届いたときの状態' : '今の状態'}</h2><div class="dtl">${esc(detailOf(u))}</div></div>` : ''}
   ${scCardD(u, c)}
   ${hxCard(u, c)}
-  ${btnCard(u, en, lot)}
+  ${viewCard(u, en, lot)}
   ${off ? '<button class="oldtg" id="hideu" style="border:1px solid var(--line);border-radius:12px;text-align:center;margin-top:6px">この EA を一覧から外す<small>もう使っていない EA を、このスマホの一覧から消します。EA がまた動き出したら、自動で戻ります</small></button>' : ''}</div>`;
-  $('dbody').querySelectorAll('#lotseg button[data-l]').forEach(b => b.onclick = () => { if (b.disabled) return; cmd(u, { lot: Number(b.dataset.l) }); });
-  const es = $('entsw'); if (es) es.onclick = () => cmd(u, { en: en ? 0 : 1 });
-  $('dbody').querySelectorAll('.sw[data-sw]').forEach(b => b.onclick = () => swCmd(u, b.dataset.sw, b.classList.contains('on') ? 0 : 1, b.dataset.nm));
+  // 12-20 なおちゃん「見るだけの方が安全」: スマホからの切りかえはしない（ボタンは置かず、いまの状態だけ見せる）
   $('dbody').querySelectorAll('.tabs button[data-t]').forEach(b => b.onclick = () => { scTab = b.dataset.t; renderDetail(); });
   const hm = $('hxmore'); if (hm) hm.onclick = () => { hxAll = !hxAll; renderDetail(); };
   const hb = $('hideu'); if (hb) hb.onclick = () => { if (!confirm(`${(EA[u.ea] || [u.ea])[0]}（口座 ****${String(u.acc).slice(-4)}）を、一覧から外しますか？
@@ -928,9 +934,9 @@ function skCard(u) {
   const ks = parseSk(u);
   if (!ks.length) return '';
   const tag = k => !k.on || k.st === 'off' ? 'OFF' : k.st === 'fire' ? '発動' : '待機';
-  const sw = swMap(u), w = u.want || {}; String(w.sw || '').split(';').forEach(x => { const q = x.split('='); if (q[0]) sw[q[0]] = q[1]; });   // 送ったところは、送った向きで見せる
-  return `<div class="card"><h2>技</h2>` + ks.map((k, i) => { const on = sw['k' + i] !== undefined ? sw['k' + i] === '1' : k.on;
-    return `<div class="skb ${!k.on || k.st === 'off' ? 'off' : k.st === 'fire' ? 'fire' : ''}"><span><div class="nm">♦ ${esc(k.name)} ♦</div>${k.note ? `<div class="note">${esc(k.note)}</div>` : ''}</span><span class="skr"><span class="tg">${tag(k)}</span><button class="sw ${on ? 'on' : ''}" data-sw="k${i}" data-nm="${esc(k.name)}" aria-label="${esc(k.name)} の ON・OFF"></button></span></div>`; }).join('') + `</div>`;
+  // 12-20 見るだけ: 技の ON・OFF はスマホからは切りかえない。札（OFF・待機・発動）でいまの状態だけ見せる
+  return `<div class="card"><h2>技</h2>` + ks.map(k =>
+    `<div class="skb ${!k.on || k.st === 'off' ? 'off' : k.st === 'fire' ? 'fire' : ''}"><span><div class="nm">♦ ${esc(k.name)} ♦</div>${k.note ? `<div class="note">${esc(k.note)}</div>` : ''}</span><span class="skr"><span class="tg">${tag(k)}</span></span></div>`).join('') + `</div>`;
 }
 // 6. ポジション 1 本ずつ（v2 は建値・SL・TP つき。前の EA は向き・ロット・損益だけ）
 function posCard(u, c) {
@@ -982,29 +988,45 @@ function hxCard(u, c) {
   return `<div class="card"><h2>決済したトレード</h2><div class="hist">` + shown.map(x => `<div><span>${tsTx(x[3])}</span><span class="${x[0] === 'B' ? 'plus' : 'minus'}">${x[0] === 'B' ? '買い' : '売り'} ${lotf(Number(x[2] || 0))}</span><span class="v ${cls(x[1])}">${money(x[1], c)}</span></div>`).join('') + `</div>` +
     (a.length > 6 ? `<button class="link" id="hxmore" style="display:block;margin:8px auto 0">${hxAll ? 'たたむ ▴' : 'もっと見る ▾'}</button>` : '') + `</div>`;
 }
-// 9. ボタン（技・買い・売り・新規エントリー・指標停止・ロット）。攻めのロットと全部決済はスマホからはしない
-function btnCard(u, en, lot) {
-  const sw = swMap(u), w = u.want || {}; String(w.sw || '').split(';').forEach(x => { const q = x.split('='); if (q[0]) sw[q[0]] = q[1]; });   // 送ったところは、送った向きで見せる
-  const row = (nm, sub, key, on) => `<div class="row set"><span>${nm}<div class="lbl">${sub}</div></span><button class="sw ${on ? 'on' : ''}" data-sw="${key}" data-nm="${esc(nm)}"></button></div>`;
-  let h = '';   // 12-15: 技の ON・OFF は「技」の枠の中（skCard）
-  if (sw.b !== undefined) h += row('買い', '新しい買いを入れる', 'b', sw.b === '1');
-  if (sw.s !== undefined) h += row('売り', '新しい売りを入れる', 's', sw.s === '1');
-  h += `<div class="row set"><span>新規エントリー<div class="lbl">OFF でいまのポジションだけ見守る</div></span><button class="sw ${en ? 'on' : ''}" id="entsw"></button></div>`;
-  if (sw.n !== undefined) h += row('指標停止', '指標の前後は新しく入らない', 'n', sw.n === '1');
-  h += `<div class="set"><div class="lbl">ロット（次のポジションから）</div><div class="seg" id="lotseg" style="margin-top:8px">${LOTN.map((t, i) => `<button data-l="${i}" class="${i === lot ? 'on' : ''}" ${i === 0 && lot !== 0 ? 'disabled' : ''}>${t}</button>`).join('')}</div></div>`;
-  const pend = (w.lot !== undefined && w.lot !== '') || (w.en || '') !== '' || (w.sw || '') !== '';
-  return `<div class="card"><h2>ボタン</h2>${h}${pend ? '<div class="pend">スマホから変えたことを、EA が受け取るのを待っています（すぐ〜2 分以内）</div>' : ''}` +
-    `<p class="small">🔒 攻めのロットと全部決済は、パソコンの MT5 から。押すと確認が出て、EA が受け取ったら「OK」とお知らせします。</p></div>`;
+// 9. 設定（見るだけ・12-20 なおちゃん「見るだけの方が安全」「今までの攻めとかも見るだけにしよう」）
+//    買い・売り・新規エントリー・指標停止・ロットの いまの状態だけを出す。スマホからは切りかえない（ボタンを置かない）
+function viewCard(u, en, lot) {
+  const sw = swMap(u);
+  const tg = (on, okc) => `<span class="vtg ${on ? (okc || 'ok') : ''}">${on ? 'ON' : 'OFF'}</span>`;
+  const row = (nm, sub, on, okc) => `<div class="row set"><span>${nm}<div class="lbl">${sub}</div></span>${tg(on, okc)}</div>`;
+  let h = '';
+  if (sw.b !== undefined) h += row('買い', '新しい買いを入れる', sw.b === '1');
+  if (sw.s !== undefined) h += row('売り', '新しい売りを入れる', sw.s === '1');
+  h += row('新規エントリー', 'OFF のときは、いまのポジションだけ見守る', en);
+  if (sw.n !== undefined) h += row('指標停止', '指標の前後は新しく入らない', sw.n === '1');
+  h += `<div class="set"><div class="lbl">ロット</div><div class="seg vseg" style="margin-top:8px">${LOTN.map((t, i) => `<span class="${i === lot ? 'on' : ''}">${t}</span>`).join('')}</div></div>`;
+  return `<div class="card"><h2>設定<small class="today">見るだけ</small></h2>${h}` +
+    `<p class="small">🔒 スマホでは、いまの状態を見るだけです。切りかえは、パソコンの MT5 の EA のパネルからどうぞ。</p></div>`;
 }
-async function swCmd(u, key, v, nm) {
-  const msg = { b: ['新しい買いを入れないようにしますか？\n（持っている買いは EA が管理を続けます）', '新しい買いを入れられるようにしますか？'],
-    s: ['新しい売りを入れないようにしますか？\n（持っている売りは EA が管理を続けます）', '新しい売りを入れられるようにしますか？'],
-    n: ['指標停止を OFF にしますか？\n（指標の前後でも新しく入るようになります）', '指標停止を ON にしますか？\n（指標の前後は新しく入りません）'] }[key];
-  if (!confirm(msg ? msg[v] : `「${nm}」を ${v ? 'ON' : 'OFF'} にしますか？`)) return;
-  $('dbody').classList.add('spin');
-  try { const r = await api('r_cmd', { unit: u.unit, sw: key + '=' + v }); if (!r.ok) alert('変えられませんでした'); await load(false); }
-  catch (e) { alert('つながりません'); }
-  finally { $('dbody').classList.remove('spin'); }
+// CONTROL MODE（12-20 なおちゃん・見るだけ）: EA が送る cm「モード,ランプ」（例「S,N」）。前の EA は送らないので、その欄は出さない
+//   モード S = SMART DRIVE / G = SAFETY GUARD / O = OFF。名前だけ出す
+//   ランプ N = NORMAL（緑）/ C = CAUTION（黄）/ D = DANGER（赤）
+const CM_TITLE = 'CONTROL MODE';
+const CM_MODE = { S: 'SMART DRIVE', G: 'SAFETY GUARD', O: 'OFF' };   // 12-20 なおちゃん「CONTROL MODE／SAFETY GUARD／SMART DRIVE」
+const CM_LAMP = { N: ['NORMAL', 'ok'], C: ['CAUTION', 'warn'], D: ['DANGER', 'bad'] };
+function cmOf(u) {
+  const a = String(u.s && u.s.cm || '').toUpperCase().split(',');
+  const m = CM_MODE[(a[0] || '').trim()], l = CM_LAMP[(a[1] || '').trim()];
+  return m || l ? { m, l } : null;
+}
+// 一覧の 1 行（モード・■ランプ）。cm を送らない EA は出さない
+function cmLine(u) {
+  const x = cmOf(u);
+  if (!x || u.old) return '';
+  return `<div class="cm">${x.m ? esc(x.m) : ''}${x.m && x.l ? ' ・ ' : ''}${x.l ? `LOT <span class="lamp ${x.l[1]}">■</span> ${x.l[0]}` : ''}</div>`;
+}
+function cmCard(u) {
+  const x = cmOf(u);
+  if (!x) return '';
+  return `<div class="card"><h2>${CM_TITLE}</h2><div class="stg">` +
+    `<div class="stb"><span>モード</span><b>${x.m ? esc(x.m) : '—'}</b></div>` +
+    `<div class="stb"><span>LOT</span><b>${x.l ? `<span class="lamp ${x.l[1]}">■</span> ${x.l[0]}` : '—'}</b></div>` +
+    `</div></div>`;
 }
 // きょうの最大の含み益・含み損（新しい EA だけが送る「最大の含み益,最大の含み損」）
 function fxCard(s, c) {
@@ -1015,38 +1037,6 @@ function fxCard(s, c) {
   <div><div class="lbl">最大の含み損</div><div class="pv ${has ? cls(Math.min(lo, 0)) : ''}">${has ? (lo < 0 ? money(lo, c) : '—') : '—'}</div><div class="ps">いちばん減ったとき</div></div></div>
   <div class="small">${has ? 'この EA のポジションの合計で見ています' : weekendClosed() ? '土日は市場がお休みです。月曜の朝から数えます' : 'きょうはまだポジションを持っていません'}</div></div>`;
 }
-// 決済のボタン（ロットを送ってくる新しい EA で、ポジションがあるときだけ）
-function closeBtns(u) {
-  const a = parseList(u.s && u.s.pos);
-  if (!a.length || !a.some(p => p[2] !== null) || status(u)[1] === 'オフライン') return '';
-  const pend = u.want && u.want.en && u.want.en.length > 1 ? '<div class="pend">決済の命令を、EA が受け取るのを待っています（2 分以内）</div>' : '';
-  const nb = a.filter(p => p[0] === '買い').length, ns = a.filter(p => p[0] === '売り').length;
-  return `<div class="clrow"><button class="clbtn all" data-cl="A">全部決済</button><button class="clbtn" data-cl="B" ${nb ? '' : 'disabled'}>買いだけ決済</button><button class="clbtn" data-cl="S" ${ns ? '' : 'disabled'}>売りだけ決済</button></div>${pend}`;
-}
-async function closeCmd(u, cl) {
-  const s = u.s || {}, c = s.cur, a = parseList(s.pos).filter(p => cl === 'A' || p[0] === (cl === 'B' ? '買い' : '売り'));
-  if (!a.length) return;
-  const nm = { A: '全部', B: '買い', S: '売り' }[cl], pl = a.reduce((x, p) => x + Number(p[1] || 0), 0), lt = a.reduce((x, p) => x + (p[2] || 0), 0);
-  if (!confirm(`${(EA[u.ea] || [u.ea])[0]} の「${nm}」を決済しますか？\n${a.length}本・${lotf(lt)} ロット・いまの含み損益 ${money(pl, c)}\n\n・EA が次に知らせてくるとき（2 分以内）に決済します。そのあいだに値段は動きます。\n・同じ向きの待機中の注文も取り消します。\n・新しいエントリーも OFF にします（すぐにまた建たないように）。`)) return;
-  if (!confirm(`本当に「${nm}」を決済しますか？\n決済は取り消せません。`)) return;
-  $('dbody').classList.add('spin');
-  try { const r = await api('r_cmd', { unit: u.unit, cl: cl, en: 0 }); if (!r.ok) alert('送れませんでした'); else alert('決済の命令を送りました。EA が受け取ると、お知らせが届きます。'); await load(false); }
-  catch (e) { alert('つながりません'); }
-  finally { $('dbody').classList.remove('spin'); }
-}
-async function cmd(u, body) {
-  if (body.lot !== undefined) {
-    const now = u.want && u.want.lot !== '' ? Number(u.want.lot) : Number(u.s && u.s.lot);
-    if (body.lot === now) return;   // もう選ばれている
-    if (!confirm('ロットの量を「' + LOTN[body.lot] + '」に切り替えますか？\n（ポジションを持っているときは、全部決済されてから切り替わります）')) return;
-  }
-  if (body.en === 0 && !confirm('新しいエントリーを OFF にしますか？\n（持っているポジションは EA が管理を続けます）')) return;
-  $('dbody').classList.add('spin');
-  try { const r = await api('r_cmd', Object.assign({ unit: u.unit }, body)); if (!r.ok) alert('変えられませんでした'); await load(false); }
-  catch (e) { alert('つながりません'); }
-  finally { $('dbody').classList.remove('spin'); }
-}
-
 // ===== 成績の画面（EA ごと。EA が送ってくる日ごとの成績から作る） =====
 let scSel = null; const scCache = {};
 let showOld = false;   // 「前に動いていた EA」を開いているか
@@ -1186,10 +1176,10 @@ var MOCKDB = null;   // var: はじめの読み込み（上の start）より前
 function mockApi(op, q) {
   const now = Date.now();
   if (!MOCKDB) MOCKDB = { prefs: { stop: 1, start: 1, auto: 1, cfg: 0, min: 10 }, units: [
-    { unit: 'K1|1234567|TRE', acc: '1234567', demo: false, ea: 'TRE', exp: '2028-12-07', seen: now - 60000, alerted: false, want: null, s: { t: now - 60000, st: 'run3', bal: '1284560', day: '12300', opn: '-2250', pos: 'B:1250:0.03:1001:2651.20:2638.00:0,B:-4400:0.03:1002:2662.80:2638.00:0,S:900:0.02:1003:2659.10:2671.50:2640.00', fx: '3200,-6800', sw: 'b=1;s=1;n=1', ss: '1,25,2,' + Math.floor(now / 1000 - 2 * 3600) + ',0,2655.40', eq: '1282310', ac: '48200,1234110,2660', hx: [[1,'B',8900,0.03],[3,'S',3400,0.02],[26,'B',-5200,0.03],[28,'S',2100,0.02],[50,'B',6400,0.03],[75,'B',1800,0.03],[98,'S',-2600,0.02]].map(x => x[1] + ':' + x[2] + ':' + x[3] + ':' + Math.floor(now / 1000 - x[0] * 3600)).join(','), cl: 'B:8900,S:3400', sc: 'w:21400,9,6;m:68300,31,19;y:412000,288,171;a:412000,288,171', lot: '1', en: '1', cur: 'JPY', v: 'v2.53', dt: '上の時間足と今の足の向きがそろうのを待っています\n次の足が確定したら、もう一度見ます' } },
-    { unit: 'K2|1234567|NAMI', acc: '1234567', demo: false, ea: 'NAMI', seen: now - 90000, alerted: false, want: null, s: { t: now - 90000, st: 'wait', bal: '1284560', day: '6120', opn: '0', pos: '', cl: 'S:6120', lot: '1', en: '1', cur: 'JPY', v: 'v1.22', dt: 'レンジの端に届くのを待っています' } },
+    { unit: 'K1|1234567|TRE', acc: '1234567', demo: false, ea: 'TRE', exp: '2028-12-07', seen: now - 60000, alerted: false, want: null, s: { t: now - 60000, st: 'run3', bal: '1284560', day: '12300', opn: '-2250', pos: 'B:1250:0.03:1001:2651.20:2638.00:0,B:-4400:0.03:1002:2662.80:2638.00:0,S:900:0.02:1003:2659.10:2671.50:2640.00', fx: '3200,-6800', sw: 'b=1;s=1;n=1', ss: '1,25,2,' + Math.floor(now / 1000 - 2 * 3600) + ',0,2655.40', eq: '1282310', ac: '48200,1234110,2660', hx: [[1,'B',8900,0.03],[3,'S',3400,0.02],[26,'B',-5200,0.03],[28,'S',2100,0.02],[50,'B',6400,0.03],[75,'B',1800,0.03],[98,'S',-2600,0.02]].map(x => x[1] + ':' + x[2] + ':' + x[3] + ':' + Math.floor(now / 1000 - x[0] * 3600)).join(','), cl: 'B:8900,S:3400', sc: 'w:21400,9,6;m:68300,31,19;y:412000,288,171;a:412000,288,171', lot: '1', en: '1', cur: 'JPY', v: 'v2.53', cm: 'S,N', sk: '見本の技|wait|1|見本のひとこと', dt: '上の時間足と今の足の向きがそろうのを待っています\n次の足が確定したら、もう一度見ます' } },
+    { unit: 'K2|1234567|NAMI', acc: '1234567', demo: false, ea: 'NAMI', seen: now - 90000, alerted: false, want: null, s: { t: now - 90000, st: 'wait', bal: '1284560', day: '6120', opn: '0', pos: '', cl: 'S:6120', lot: '1', en: '1', cur: 'JPY', v: 'v1.22', cm: 'G,C', dt: 'レンジの端に届くのを待っています' } },
     { unit: 'K3|1234567|MADO', acc: '1234567', demo: false, ea: 'MADO', seen: now - 40 * 60000, alerted: true, want: null, s: { t: now - 40 * 60000, st: 'wait', bal: '1284560', day: '0', opn: '0', pos: '', cl: '', lot: '2', en: '1', cur: 'JPY', v: 'v2.55' } },
-    { unit: 'K4|5678|NAMI', acc: '5678', demo: true, ea: 'NAMI', seen: now - 120000, alerted: false, want: null, s: { t: now - 120000, st: 'off', bal: '3052300', day: '-8200', opn: '2600', pos: 'B:2600', cl: 'S:-8200', lot: '0', en: '1', cur: 'JPY', v: 'v1.22' } },
+    { unit: 'K4|5678|NAMI', acc: '5678', demo: true, ea: 'NAMI', seen: now - 120000, alerted: false, want: null, s: { t: now - 120000, st: 'off', bal: '3052300', day: '-8200', opn: '2600', pos: 'B:2600', cl: 'S:-8200', lot: '0', en: '1', cur: 'JPY', v: 'v1.22', cm: 'O,D' } },
     { unit: 'K1|7654321|TRE', acc: '7654321', demo: true, ea: 'TRE', seen: now - 60000, alerted: false, want: null, s: { t: now - 60000, st: 'wait', bal: '200767', day: '0', opn: '0', pos: '', cl: '', lot: '1', en: '1', cur: 'JPY', v: 'v2.53', dt: '上の時間足と今の足の向きがそろうのを待っています\n次の足が確定したら、もう一度見ます' } },
     { unit: 'K3|7654321|MADO', acc: '7654321', demo: true, ea: 'MADO', seen: now - 60000, alerted: false, want: null, s: { t: now - 60000, st: 'wait', bal: '200767', day: '0', opn: '0', pos: '', cl: '', lot: '2', en: '1', cur: 'JPY', v: 'v2.57', dt: '取引しない時間帯です（再開まで待っています）' } }],
     notes: [{ t: now - 25 * 60000, acc: 'リアル', ea: 'MADOUME G7', text: 'オフラインです（30 分以上、EA から届いていません）。MT5 やパソコンを確認してください' },
@@ -1200,7 +1190,7 @@ function mockApi(op, q) {
   if (op === 'r_reset') return { ok: 1, to: 'ex***@mail.jp' };
   if (op === 'r_setpw') return { ok: 1, tok: 'mock' };
   if (op === 'r_state') return { ok: 1, now: now, units: D.units, notes: D.notes, prefs: D.prefs, mail: 'ex***@mail.jp' };
-  if (op === 'r_cmd') { const u = D.units.find(x => x.unit === q.unit); u.want = { lot: q.lot !== undefined ? String(q.lot) : (u.want ? u.want.lot : ''), en: (q.en !== undefined ? String(q.en) : (u.want ? u.want.en.charAt(0) : '')) + (q.cl || ''), sw: q.sw !== undefined ? String(q.sw) : (u.want ? u.want.sw || '' : '') }; return { ok: 1 }; }
+  if (op === 'r_cmd') return { ng: 'view' };   // 12-20 見るだけ（本物のサーバーと同じ答え）
   if (op === 'r_prefs') { D.prefs = q.prefs; return { ok: 1 }; }
   if (op === 'r_score') { // 見本: それらしい日ごとの成績（土日は休み）
     let s = [], d = new Date(); d.setDate(d.getDate() - 200); let seed = q.unit.length * 7;
