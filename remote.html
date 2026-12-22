@@ -225,7 +225,7 @@ details[open] .ch{transform:rotate(90deg)}
 .vtg.ok{color:var(--ok);border-color:var(--ok)}
 .vseg span{flex:1;text-align:center;color:var(--sub);padding:8px 0;border-radius:9px;font-size:14px}
 .vseg span.on{background:var(--c,var(--btn));color:var(--inv);font-weight:700}
-.lamp{font-style:normal}.lamp.ok{color:var(--ok)}.lamp.warn{color:var(--wait)}.lamp.bad{color:var(--red)}
+.lamp{font-style:normal}.lamp.ok{color:#1e6ed7}.lamp.warn{color:var(--wait)}.lamp.bad{color:var(--red)}
 .ea .cm{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.45}
 .err{color:var(--red);font-size:13px;min-height:1.6em;margin:-6px 0 8px}
 .okmsg{color:var(--ok);font-size:13px}
@@ -457,7 +457,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['HIGH', 'MID', 'LOW'];   // 12-20 なおちゃん: 攻め→HIGH・標準→MID・守り→LOW（EA が送る値は 0/1/2 のまま）
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261220c';
+const PAGE_VER = '20261222a';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -1005,7 +1005,7 @@ function viewCard(u, en, lot) {
 }
 // CONTROL MODE（12-20 なおちゃん・見るだけ）: EA が送る cm「モード,ランプ」（例「S,N」）。前の EA は送らないので、その欄は出さない
 //   モード S = SMART DRIVE / G = SAFETY GUARD / O = OFF。名前だけ出す
-//   ランプ N = NORMAL（緑）/ C = CAUTION（黄）/ D = DANGER（赤）
+//   ランプ N = NORMAL（青・EA と同じ色 12-22）/ C = CAUTION（黄）/ D = DANGER（赤）
 const CM_TITLE = 'CONTROL MODE';
 const CM_MODE = { S: 'SMART DRIVE', G: 'SAFETY GUARD', O: 'OFF' };   // 12-20 なおちゃん「CONTROL MODE／SAFETY GUARD／SMART DRIVE」
 const CM_LAMP = { N: ['NORMAL', 'ok'], C: ['CAUTION', 'warn'], D: ['DANGER', 'bad'] };

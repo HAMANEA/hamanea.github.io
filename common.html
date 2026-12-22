@@ -60,6 +60,7 @@
   <nav class="toc box" style="margin-bottom:28px"><b>このページの中身</b>
     <ol style="margin:8px 0 0 1.2em;line-height:2">
       <li><a href="#headings">パネルの見出し</a></li>
+      <li><a href="#team">TEAM（ロットを分けあう）</a></li>
       <li><a href="#view">VIEW（表示）の箱</a></li>
       <li><a href="#tpsl-lines">TP / SL の線</a></li>
       <li><a href="#time-band">時間の帯</a></li>
@@ -72,9 +73,11 @@
 
   <h2 id="headings">パネルの見出し</h2>
   <p>パネルの箱の見出しは、どの EA も「英語（意味）」の形でそろえています。色だけ、EA ごとにちがいます。</p>
+  <p class="sub">LV.1 では、灰色で押せないボタンや箱があります（カーソルを当てると「LV.2 から使えます」と出ます）。</p>
   <div class="tblwrap"><table class="tbl">
     <tr><th>見出し</th><th>中身</th></tr>
-    <tr><td>LOT（ロット）</td><td>次に建てるロットの決め方（HIGH・MID・LOW・固定）</td></tr>
+    <tr><td>CONTROL MODE</td><td>LV.2 から。LOT の ■ ランプ（NORMAL・CAUTION・DANGER）と、SAFETY GUARD の ON / OFF。ON のあいだは、下の LOT の箱は灰色で変えられません。ロットを自分で変えたいときは、CONTROL MODE を OFF にします</td></tr>
+    <tr><td>LOT（ロット）</td><td>次に建てるロットの決め方（HIGH・MID・LOW・固定）。LV.1 は「MID」だけで、今の残高から自動で計算します</td></tr>
     <tr><td>APPLY（反映・マイ設定）</td><td>変えた設定を使う「反映」、自分の設定の保存と読みこみ、「並びと文字の大きさを戻す」（箱の並びと文字の大きさをはじめに戻す）</td></tr>
     <tr><td>P / L（損益）</td><td>いまの損益・今日の損益・最大含み益と含み損など</td></tr>
     <tr><td>STATUS（状態）</td><td>いまの状態（動いている・止めている、その理由など）</td></tr>
@@ -84,6 +87,16 @@
     <tr><td>VIEW（表示）</td><td>チャートに出すものの ON / OFF</td></tr>
   </table></div>
   <p class="sub">このほかに、その EA だけの箱があります（くわしくは、その EA の商品説明で）。</p>
+
+  <!-- 12-21 なおちゃん・ネア: TEAM（LV.1 にも入る。F7「TEAM を使う」初期 ON） -->
+  <h2 id="team">TEAM（ロットを分けあう）</h2>
+  <p>同じ MT5 で HAMA の EA をいくつか動かしているときに、<b>動いている HAMA の EA の数でロットを分けあう</b>しくみです。EA を増やしても、全体のロットがふくらみすぎないようにします。</p>
+  <ul class="check">
+    <li>設定画面（F7）の「TEAM を使う」で切りかえます。<b>はじめは ON</b> です</li>
+    <li>ON のときは、同じ MT5 で動いている HAMA の EA の数に合わせて、1 つ 1 つの EA のロットを少なめにします</li>
+    <li>HAMA の EA を 1 つだけ動かしているときは、いつもと同じロットです</li>
+    <li>OFF にすると、ほかの EA とは関係なく、その EA だけでロットを決めます</li>
+  </ul>
 
   <h2 id="view">VIEW（表示）の箱</h2>
   <p>チャートに出す線や帯を、ボタンで ON / OFF できます。押すとすぐ切りかわり、MT5 を立ち上げ直しても、そのまま残ります。売買には関係ありません。</p>
