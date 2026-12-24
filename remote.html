@@ -457,7 +457,7 @@ const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt
 const LOTN = ['HIGH', 'MID', 'LOW'];   // 12-20 なおちゃん: 攻め→HIGH・標準→MID・守り→LOW（EA が送る値は 0/1/2 のまま）
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261224b';
+const PAGE_VER = '20261224c';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -479,7 +479,8 @@ const isHid = a => hide.indexOf(String(a)) >= 0;
 function setHide(a, h) { a = String(a); hide = hide.filter(x => x !== a); if (h) hide.push(a); store.set('hama_hide', hide.length ? JSON.stringify(hide) : null); }
 // 一覧から外した EA（12-02 なおちゃん「前にのせてたEAを消したい」）。unit → 外したときの最後の連絡の時刻。そのあと EA がまた連絡してきたら自動で戻る
 let hideU = (() => { try { const o = JSON.parse(store.get('hama_hideu') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
-const isHidU = u => hideU[u.unit] !== undefined && (u.seen || 0) <= hideU[u.unit];
+// 12-24 なおちゃん「消したのにまた復活」: 一度連絡が来ただけでは戻さない。外したあとに連絡があり、いま動いているときだけ出す（止まればまた隠れる）
+const isHidU = u => hideU[u.unit] !== undefined && !((u.seen || 0) > hideU[u.unit] && ((data && data.now) || Date.now()) - (u.seen || 0) <= LOST_MS);
 // 口座の名前（このスマホだけ。12-14 なおちゃん）
 let accNm = (() => { try { const o = JSON.parse(store.get('hama_accname') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
 const accLbl = a => accNm[a] ? esc(accNm[a]) + `<small class="an4">****${a.slice(-4)}</small>` : '口座 ****' + a.slice(-4);
@@ -819,8 +820,9 @@ function renderHome() {
   const card = u => { const e = EA[u.ea] || [u.ea, 'tre'], st = status(u), d = u.s ? u.s.opn : '', dd = u.s ? u.s.day : '';
     return `<button class="ea${u.old ? ' old' : ''}" style="--c:var(--${e[1]})" data-u="${u.unit}"><span class="bar"></span><span><div class="nm">${nmH(e[0])}</div><div class="st ${st[0]}"><i></i>${st[1]}</div>${st[1] !== 'オフライン' && detailOf(u) ? `<div class="dt">${esc(detailOf(u).split('\n')[0])}</div>` : ''}${cmLine(u)}</span><span><div class="lbl" style="text-align:right">含み損益</div><div class="pl ${cls(d)}">${money(d, c)}</div><div class="pls" style="text-align:right">決済 <b class="${cls(dd)}">${money(dd, c)}</b></div></span><span class="ch">›</span></button>`; };
   olds.sort((a, b) => order.indexOf(a.ea) - order.indexOf(b.ea));
-  $('ealist').innerHTML = us.map(card).join('') + (olds.length ? `<button class="oldtg" id="oldtg">${showOld ? '▲' : '▼'} 前に動いていた EA（${olds.length}）<small>載せかえる前の記録です。ふだんは見なくて大丈夫です</small></button>` + (showOld ? olds.map(card).join('') : '') : '');
+  $('ealist').innerHTML = us.map(card).join('') + (olds.length ? `<button class="oldtg" id="oldtg">${showOld ? '▲' : '▼'} 前に動いていた EA（${olds.length}）<small>載せかえる前の記録です。ふだんは見なくて大丈夫です</small></button>` + (showOld ? olds.map(card).join('') + `<button class="oldtg" id="oldall" style="border:1px solid var(--line);border-radius:12px;text-align:center;margin-top:6px">この ${olds.length} つをまとめて一覧から外す<small>このスマホの一覧から消します。メニューの「表示する口座」から戻せます</small></button>` : '') : '');
   const tg = $('oldtg'); if (tg) tg.onclick = () => { showOld = !showOld; renderHome(); };
+  const oa = $('oldall'); if (oa) oa.onclick = () => { if (!confirm(`前に動いていた EA ${olds.length} つを、一覧から外しますか？\nメニューの「表示する口座」から戻せます。`)) return; olds.forEach(u => setHideU(u, true)); showOld = false; renderHome(); };
   $('ealist').querySelectorAll('.ea').forEach(b => b.onclick = () => { sel = b.dataset.u; hxAll = false; renderDetail(); show('detail'); load(false); });
 }
 // リアル口座・デモ口座: どの画面からでも、その口座の一覧に戻る
@@ -869,7 +871,7 @@ function renderDetail() {
   ${scCardD(u, c)}
   ${hxCard(u, c)}
   ${viewCard(u, en, lot)}
-  ${off ? '<button class="oldtg" id="hideu" style="border:1px solid var(--line);border-radius:12px;text-align:center;margin-top:6px">この EA を一覧から外す<small>もう使っていない EA を、このスマホの一覧から消します。EA がまた動き出したら、自動で戻ります</small></button>' : ''}</div>`;
+  ${off ? '<button class="oldtg" id="hideu" style="border:1px solid var(--line);border-radius:12px;text-align:center;margin-top:6px">この EA を一覧から外す<small>もう使っていない EA を、このスマホの一覧から消します。EA がまた動いているあいだだけ、一覧に出ます</small></button>' : ''}</div>`;
   // 12-20 なおちゃん「見るだけの方が安全」: スマホからの切りかえはしない（ボタンは置かず、いまの状態だけ見せる）
   $('dbody').querySelectorAll('.tabs button[data-t]').forEach(b => b.onclick = () => { scTab = b.dataset.t; renderDetail(); });
   const hm = $('hxmore'); if (hm) hm.onclick = () => { hxAll = !hxAll; renderDetail(); };
@@ -1061,7 +1063,8 @@ function agg(rows) {
 }
 const pfs = v => isFinite(v) ? v.toFixed(2) : (v === Infinity ? '—（負けなし）' : '—');
 const winp = r => r.n ? Math.round(r.w / r.n * 100) + '%' : '—';
-function scoreUnits() { const accs = accounts(); return accSel && accs[accSel] ? accs[accSel].slice().sort((a, b) => EA_ORDER.indexOf(a.ea) - EA_ORDER.indexOf(b.ea)) : []; }
+// 12-24: 載せかえる前の EA（前に動いていた EA）は成績のボタンに出さない
+function scoreUnits() { const accs = accounts(); return accSel && accs[accSel] ? accs[accSel].filter(u => !u.old).sort((a, b) => EA_ORDER.indexOf(a.ea) - EA_ORDER.indexOf(b.ea)) : []; }
 async function openScore() {
   const us = scoreUnits();
   if (!us.length) { alert('この口座で動いている EA がありません'); return; }
