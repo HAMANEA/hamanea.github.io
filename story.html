@@ -43,7 +43,7 @@
 .card.ea-tre { --k: 1; --eye: .397; }
 .card.ea-nami { --k: 1.12; --eye: .272; }
 .card.ea-mado { --k: .82; --eye: .505; }
-.card.ea-nagi { --k: .94; --eye: .352; }   /* 顔の大きさをみんなとそろえる（キャラちゃんの目安・11-26） */
+.card.ea-nagi { --k: .94; --eye: .352; }
 .card-chara { position: absolute; z-index: 1; left: 50%; width: calc(var(--k) * var(--ks) * 100cqw); height: auto; max-width: none; top: calc(52% - var(--eye) * var(--k) * var(--ks) * 100cqw); transform: translateX(-50%); pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 92%, transparent 100%); mask-image: linear-gradient(180deg, #000 92%, transparent 100%); }
 .card.ea-tre .img::after, .card.ea-nami .img::after, .card.ea-mado .img::after { z-index: 0; } /* 影は背景の写真だけに。キャラの上にはかけない */
@@ -73,12 +73,10 @@
 .gate-banner img { display: block; width: 100%; max-width: 1400px; height: auto; margin: 0 auto; }
 @media (max-width: 640px) { .gate-banner img { aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 50%; } } /* スマホは左右を切って正方形に */
 @media (min-width: 641px) { .gate-banner { padding: 24px 24px 0; border-bottom: 0; } .gate-banner img { max-width: 1000px; } } /* パソコンはサイトの中身の幅（1000px）にそろえる */
-/* 12-01 なおちゃん「ハニカムと教室が重なる」→ 絵とハニカムのあいだに間をあけ、ハニカムは上からふわっと出す */
 .gate-banner { border-bottom: 0; padding-bottom: 28px; }
 @media (min-width: 641px) { .gate-banner { padding-bottom: 40px; } .gate-banner img { border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.55); } }
 .hero.mech.story-hero > .mech-fade { background: linear-gradient(180deg, #0b0c0f 0%, rgba(11,12,15,.6) 70px, rgba(11,12,15,0) 160px), linear-gradient(90deg, rgba(10,11,14,.85) 0%, rgba(10,11,14,.45) 50%, rgba(10,11,14,0) 80%); }
 .school-sec { position: relative; overflow: hidden; }
-/* 12-02 なおちゃん「ストーリーの教室とハニカムの修正」: 教室の絵のところは、ページのハニカムを透かさない（地の色でふさぐ）。上のグレーのハニカムは下に向かってふわっと消す */
 .school-sec { background: var(--bg); }
 .hero.mech.story-hero > .mech-bg { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%); }
 .school-sec::before { content: ""; position: absolute; inset: 0; background: url(img/chara/classroom_1nen.webp?v=20261125) center 40% / cover no-repeat; opacity: .16; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); pointer-events: none; }
@@ -167,7 +165,6 @@
   .cards.rows .st-card p.st-text { font-size: 15px; line-height: 1.85; margin-bottom: 12px; }
   .st-study { margin-bottom: 10px; }
   .st-stat { top: 34px; }
-  /* 12-07 五角形を外したので、右のあき（五角形の場所）をなくす */
   .cards.rows .card.st-card .body { padding-right: 28px !important; }
   /* トレンは髪の上が切れないよう、もう少し下げる */
   .cards.rows .card.ea-tre .card-chara { top: calc(56% - var(--eye) * var(--k) * var(--ks) * 100cqw); }
@@ -184,12 +181,10 @@
 @media (max-width: 860px) { .pilots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .pilots { grid-template-columns: 1fr; gap: 10px; } } /* スマホは縦に 1 枚ずつ */
 @media (max-width: 560px) { .pilot { border-radius: 12px; } .pilot figcaption { font-size: 10px; padding: 3px 7px; left: 5px; bottom: 5px; } }
-/* 生徒の氏名（2026-11-26） */
 .st-full { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 2px; letter-spacing: .06em; }
 .st-full .lb { font-size: 11px; font-weight: 700; color: var(--c); border: 1px solid var(--c); border-radius: 4px; padding: 1px 6px; align-self: center; }
 .st-full b { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 20px; color: #f1f3f6; letter-spacing: .12em; }
 .st-full .yomi { font-size: 12.5px; color: #9aa1ad; }
-/* なぎ（白銀・HAMA NAGI LV5。2026-11-26） */
 .card.ea-nagi { --c: #e9edf3; --c2: #ffffff; --cbg: #111216; border-color: #3a3d45; }
 .card.ea-nagi .img { position: relative; background: linear-gradient(180deg, #ffffff 0%, #f4f6f9 70%, #e9edf2 100%); overflow: hidden; }
 .card.ea-nagi .chara-name { color: #ffffff; background: #0b0c0f; border-color: #0b0c0f; box-shadow: none; }
@@ -202,7 +197,6 @@
 </head>
 <body>
 <style>
-/* バナー：グレーのハニカムと回路（EA に入らないページ。2026-11-28） */
 .hero.mech { position: relative; overflow: hidden; isolation: isolate; }
 .hero.mech > .mech-bg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; z-index: -1; pointer-events: none; opacity: .8; }
 .hero.mech > .mech-fade { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(10,11,14,.85) 0%, rgba(10,11,14,.45) 50%, rgba(10,11,14,0) 80%); }
@@ -235,9 +229,8 @@
 
 <main>
 <style>
-/* TOP の動画（2026-11-28） */
-#movie { padding: 16px 0; }   /* 12-03 なおちゃん「上下の余白調整」: 上と下を同じ幅に（前後の箱の 56px と足して 72px ずつ） */
-#movie .mv { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 0;   /* 12-03 なおちゃん「周囲が丸いとチャートの色のふちが切れる」: 角を丸くしない */ overflow: hidden; border: 1px solid #2a2c31; background: #0b0c0f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+#movie { padding: 16px 0; }
+#movie .mv { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 0; overflow: hidden; border: 1px solid #2a2c31; background: #0b0c0f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
 #movie .mv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #movie .mv .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aeb4bf; font-size: 15px; letter-spacing: .1em;
   background: repeating-linear-gradient(135deg, #15161b 0 18px, #111216 18px 36px); }
@@ -329,12 +322,10 @@
       </div>
     </a>
   </div>
-  <!-- 12-07 なおちゃん「当てはまらないから一旦なし」: 五角形（st-stat）を外した。前の版は docs/story_五角形10段階_保管.html -->
   <p class="fiction">※ ストーリーと登場人物はフィクションです。<br>※ EA は、お客さまの MT5 で自動で動きます。だれかが口座を操作することはありません。</p>
 </div></section>
 </main>
 
-<!-- 12-03 なおちゃん「上に戻るボタンを共通で」 -->
 <p id="to-top" style="text-align:center;margin:40px 0 24px"><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border:1px solid #d9b54a;border-radius:999px;color:#d9b54a;text-decoration:none;font-weight:700;font-size:15px;line-height:1">▲ ページの上へもどる</a></p>
 <footer><div class="wrap">
   <p class="disc">投資にはリスクがあります。EA は利益を約束するものではなく、過去の検証結果は将来の成績を保証しません。本ソフトは投資助言ではありません。売買の判断・設定・資金の管理は、ご自身の責任で行ってください。</p>

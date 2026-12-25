@@ -141,14 +141,12 @@
   /* トレンはツインテールと指さしで横に広いので、右へ寄せて少し小さく */
   .hs-chara-left:not(.hs-nami):not(.hs-mado) .hs-chara { right: -118px; height: 84%; }
   .hs-chara-left .hs-title, .hs-chara-left .hs-desc { text-shadow: 0 2px 8px rgba(0,0,0,.8); }
-  /* スマホの背景：なみは濃いめの青、うめちゃんは濃いめの緑（おためし） */
   .hs-nami .hs-bg, .hs-mado .hs-bg { opacity: 1; }
   .hs-nami .hs-chara { right: 4px; }
   .hs-nami .hs-bg { background: radial-gradient(120% 80% at 80% 70%, #1d5fa8 0%, #0e3570 45%, #081f45 100%) !important; }
   .hs-mado .hs-bg { background: radial-gradient(120% 80% at 80% 70%, #2a8a55 0%, #14532f 45%, #0a2e1b 100%) !important; }
   .hs-nami .hs-bg::after, .hs-mado .hs-bg::after { background: linear-gradient(90deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 60%); }
 }
-/* PC の背景もスマホと同じ色に：トレンは黒、なみは青、うめちゃんは緑（おためし 11-25） */
 @media (min-width: 641px) {
   /* 元の写真を、色の層の下にうすーく透かす */
   .hs-chara-left .hs-bg { opacity: 1; }
@@ -159,10 +157,9 @@
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
 <style>
-/* なぎ（白い背景に黒い文字。ほかの EA と同じ並び：名前は左、絵は右。なおちゃん 11-26。まだ本番に出さない） */
 .hs-nagi { background: linear-gradient(180deg, #ffffff 0%, #f4f6f9 70%, #e9edf2 100%); }
-.hs-nagi .hs-chara { filter: none !important; top: 8px; height: calc(100% - 8px); right: max(260px, calc(50% - 330px)); }   /* 足のさきまでぎりぎり入る大きさ（なおちゃん 11-26） */
-.hs-nagi .hs-title { color: #3a33a8; }   /* 青みの紫の単色（なおちゃん 11-26） */
+.hs-nagi .hs-chara { filter: none !important; top: 8px; height: calc(100% - 8px); right: max(260px, calc(50% - 330px)); }
+.hs-nagi .hs-title { color: #3a33a8; }
 .hs-nagi .hs-title, .hs-nagi .ng-q { text-shadow: none !important; }
 .ng-q { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; color: #0b0c0f; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.45; letter-spacing: .04em; margin: 0 0 24px; }
 .ng-q b { display: block; font-size: 1.3em; margin-bottom: 6px; }
@@ -170,14 +167,12 @@
 .hs-nagi .chara-name::before, .hs-nagi .chara-name::after { color: #ffffff; text-shadow: none; }
 @media (max-width: 860px) { .hs-nagi .hs-chara { height: 118%; opacity: 1; } .hs-nagi .ng-q { font-size: 18px; } }
 
-/* トップの LV.1（デモ）/ LV.2（リアル）バナー（3 人共通） */
 .tlv-head { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .32em; color: #d9b54a; }
 .tlv-head::before, .tlv-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(217,181,74,.55)); }
 .tlv-head::after { transform: scaleX(-1); }
 .tlv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .tlv { --c: #b9bec8; --c2: #f3f5f8; position: relative; overflow: hidden; isolation: isolate; display: flex; min-height: 300px; border-radius: 18px; text-decoration: none !important; }
 .tlv { flex-direction: column; background: #101114; }
-/* 上の帯: LV.1 = 3 人の顔、LV.2 = だれもいない学園（まだ公開していない） */
 .tlv .bg { position: relative; flex: none; width: 100%; height: 240px; background: #000 url('img/chara/tren_back_band.webp?v=20261125') 50% 30% / cover no-repeat; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
 .tlv-2 .bg { background-image: url('img/chara/tren_shoulder_band.webp?v=20261125'); background-position: 50% 40%; }
 .tlv::before { content: none; }
@@ -222,14 +217,14 @@
 .tlv-1 { background: linear-gradient(160deg, #1f2227 0%, #141518 55%, #101114 100%); border-color: #c3c8d1; box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06), 0 0 26px rgba(195,200,209,.18); }
 .tlv-1 .tlv-eas li em, .tlv-1 .tlv-eas li .lx, .tlv-1 .tlv-ea .tlv-lvl { background: linear-gradient(180deg, #ffffff 0%, #d7dbe2 45%, #9aa0aa 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tlv-1 .tlv-h { color: #eef0f4; }
-.tlv-1 .tlv-go { background: linear-gradient(135deg, #ffffff 0%, #d7dbe2 45%, #9aa0aa 100%); }/* 「HAMA EA LV.1 / LV.2」を大きく、強く */
+.tlv-1 .tlv-go { background: linear-gradient(135deg, #ffffff 0%, #d7dbe2 45%, #9aa0aa 100%); }
 .tlv-ea { font-size: 44px; line-height: 1.1; letter-spacing: .01em; margin: 0 0 14px; }
 .tlv-ea .mk { font-size: .5em; letter-spacing: .18em; vertical-align: .32em; }
 .tlv-ea .tlv-lvl { font-size: .78em; letter-spacing: .04em; margin-left: 8px; vertical-align: 0; }
 .tlv-1 .tlv-ea { background: linear-gradient(180deg, #ffffff 0%, #e6e9ee 45%, #a9afb9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 3px 10px rgba(195,200,209,.25)); }
 .tlv-2 .tlv-ea { background: linear-gradient(180deg, #fff6cf 0%, #e8c75e 45%, #9a7a2a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
 .tlv-1 .tlv-ea .mk, .tlv-2 .tlv-ea .mk { -webkit-text-fill-color: currentColor; color: #c9ccd2; }
-@media (max-width: 640px) { .tlv-ea { font-size: 34px; } }/* LV.2 はすべて金色 */
+@media (max-width: 640px) { .tlv-ea { font-size: 34px; } }
 .tlv-2 { border-color: #d9b54a; background: linear-gradient(160deg, #2a2414 0%, #17150f 55%, #100f0c 100%); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 26px rgba(217,181,74,.18); }
 .tlv-2 .tlv-emb { opacity: 1; }
 .tlv-2 .tlv-ea .mk { color: #d9b54a; }
@@ -261,7 +256,6 @@
 h3.cat.xau{font-size:20px}
 .nw{white-space:nowrap}
 @media (max-width:640px){h3.cat.xau{font-size:17px}}
-/* カードの顔の大きさを JAPAN 版とそろえる（12-05 なおちゃん） */
 .card-chara{top:calc(50% - var(--eye) * var(--k) * var(--ks) * 100cqw)}
 .card.ea-tre .img,.card.ea-nami .img,.card.ea-mado .img{--ks:1.5}
 </style>
@@ -371,7 +365,6 @@ h3.cat.xau{font-size:20px}
 
 <main>
 <style>
-/* スライドの下の、かるいストーリー（なおちゃん 2026-11-28「スライド下にストーリーを軽く入れよう」） */
 #story-mini { padding-top: 48px; }
 #story-mini .sm-box { max-width: 960px; margin: 0 auto; padding: 26px 28px; border: 1px solid #2a2c31; border-left: 3px solid #d9b54a; border-radius: 16px; background: rgba(17,18,22,.85); }
 #story-mini .sm-k { display: block; font-size: 12px; letter-spacing: .2em; color: #d9b54a; margin-bottom: 8px; }
@@ -392,9 +385,8 @@ h3.cat.xau{font-size:20px}
   </div>
 </div></section>
 <style>
-/* TOP の動画（2026-11-28） */
-#movie { padding: 16px 0; }   /* 12-03 なおちゃん「上下の余白調整」: 上と下を同じ幅に（前後の箱の 56px と足して 72px ずつ） */
-#movie .mv { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 0;   /* 12-03 なおちゃん「周囲が丸いとチャートの色のふちが切れる」: 角を丸くしない */ overflow: hidden; border: 1px solid #2a2c31; background: #0b0c0f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+#movie { padding: 16px 0; }
+#movie .mv { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 0; overflow: hidden; border: 1px solid #2a2c31; background: #0b0c0f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
 #movie .mv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #movie .mv .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aeb4bf; font-size: 15px; letter-spacing: .1em;
   background: repeating-linear-gradient(135deg, #15161b 0 18px, #111216 18px 36px); }
@@ -517,7 +509,6 @@ h3.cat.xau{font-size:20px}
 </div></section>
 </main>
 
-<!-- 12-03 なおちゃん「上に戻るボタンを共通で」 -->
 <p id="to-top" style="text-align:center;margin:40px 0 24px"><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border:1px solid #d9b54a;border-radius:999px;color:#d9b54a;text-decoration:none;font-weight:700;font-size:15px;line-height:1">▲ ページの上へもどる</a></p>
 <footer><div class="wrap">
   <p class="disc">投資にはリスクがあります。EA は利益を約束するものではなく、過去の検証結果は将来の成績を保証しません。本ソフトは投資助言ではありません。売買の判断・設定・資金の管理は、ご自身の責任で行ってください。</p>

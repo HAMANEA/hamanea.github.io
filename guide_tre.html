@@ -304,15 +304,13 @@ body{overflow-wrap:anywhere}
 }
 </style>
 <style>
-/* スマホのブラウザが文字を勝手に大きくして、はみ出すのを止める・表の左の列が 1 文字ずつ折れないように（2026-11-27） */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:600px){.tbl th:first-child,.tbl td:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}}
 </style>
 <style>
-/* ページ全体の背景に、うすいハニカム（なおちゃん 2026-11-28「ハニカム　各ページ全体に入れてほしいね」） */
 body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='38.105'%3E%3Cpath d='M0 19.05 L11 0 H33 L44 19.05 L33 38.105 H11 Z M44 19.05 H66' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1'/%3E%3C/svg%3E"); background-size: 66px 38.105px; }
 </style>
-<style>/* 12-03 なおちゃん「デモのボタン外そうか」: メニューを TOP と同じ右寄せに */#hama-bar{letter-spacing:normal}@media (min-width:721px){#hama-bar .lk{display:flex;align-items:center;gap:4px;margin-left:auto}}@media (max-width:720px){#hama-bar .mb{margin-left:auto;width:44px;height:44px}#hama-bar .in{padding:6px 24px}}</style>
+<style>#hama-bar{letter-spacing:normal}@media (min-width:721px){#hama-bar .lk{display:flex;align-items:center;gap:4px;margin-left:auto}}@media (max-width:720px){#hama-bar .mb{margin-left:auto;width:44px;height:44px}#hama-bar .in{padding:6px 24px}}</style>
 <nav id="hama-bar"><div class="in">
 <a class="b" href="index.html"><img src="img/hama_logo.svg" alt=""><span>HAMA<span class="hn" style="color:#1c1e23" aria-hidden="true">N</span>EA学園</span></a>
 <button class="mb" type="button" aria-label="メニュー" aria-expanded="false" onclick="var o=document.getElementById('hama-bar').classList.toggle('open');this.setAttribute('aria-expanded',o)"><span></span><span></span><span></span></button>
@@ -331,7 +329,6 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 
 <div class="wrap">
 <style>
-/* バナー：ハニカムと回路（なおちゃん 2026-11-28「B」） */
 header.top { position: relative !important; overflow: hidden !important; isolation: isolate; background: radial-gradient(120% 140% at 80% 20%, color-mix(in srgb, #d9b54a 18%, #111216) 0%, #0d0e12 60%) !important; }
 header.top .mech-bg { display: block !important; position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; z-index: 0; pointer-events: none; }
 header.top .mech-fade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(10,11,14,.92) 0%, rgba(10,11,14,.6) 45%, rgba(10,11,14,0) 75%); }
@@ -363,7 +360,6 @@ header.top .hd-text { position: relative; z-index: 2; }
 </header>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
 <style>
-/* LV.1 / LV.2 のバナー（ページのいちばん下） */
 .lvb { --c: #d9b54a; --c2: #fff1b8; --cbg: #2c2817; margin: 56px 0 8px; }
 .lvb-head { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .32em; color: var(--c); }
 .lvb-head::before, .lvb-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, transparent)); }
@@ -373,7 +369,6 @@ header.top .hd-text { position: relative; z-index: 2; }
 .lvb-card .bg { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: 70% 35%; }
 .lvb-card::before { content: ""; position: absolute; inset: 0; z-index: -1; }
 .lvb-in { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; height: 100%; min-height: 250px; padding: 26px 28px; box-sizing: border-box; }
-/* LV.1（デモ）= シルバー、LV.2 = ゴールド */
 .lvb-1 { --c: #b9bec8; --c2: #f3f5f8; --cbg: #1c1e23; }
 .lvb-2 { --c: #d9b54a; --c2: #fff1b8; }/* LV.1 */
 .lvb-1 { border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 18px 40px rgba(0,0,0,.55), inset 0 0 40px color-mix(in srgb, var(--c) 12%, transparent); transition: transform .2s, box-shadow .2s; }
@@ -407,7 +402,6 @@ header.top .hd-text { position: relative; z-index: 2; }
 .lvb-go i { font-style: normal; transition: transform .2s; }
 .lvb-1:hover .lvb-go i { transform: translateX(4px); }
 .lvb-note { margin: 12px 2px 0; font-size: 12.5px; line-height: 1.7; color: #9a9ea8; }
-/* LV.2（公開待ち） */
 .lvb-2 { border: 1px solid #2f3238; cursor: default; }
 .lvb-2 .bg { filter: grayscale(1) blur(3px) brightness(.45); transform: scale(1.06); }
 .lvb-2::before { background: linear-gradient(90deg, rgba(10,11,14,.92), rgba(10,11,14,.6)), repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px); }
@@ -447,7 +441,6 @@ header.top .waveart, header.top img { display: none !important; }
 .ci-mado { --c: #4fc27f; --c2: #c9f2d9; --cbg: #17281e; }
 .ci-nami { --c: #4dc3ff; --c2: #bfe9ff; --cbg: #0c2440; }
 .ci-full { height: 540px; width: auto; max-width: none; object-fit: contain; justify-self: center; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
-/* 生徒の氏名（ストーリーと同じ形・2026-11-26） */
 .st-full { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 4px; letter-spacing: .06em; }
 .st-full .lb { font-size: 11px; font-weight: 700; color: var(--c); border: 1px solid var(--c); border-radius: 4px; padding: 1px 6px; align-self: center; }
 .st-full b { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 20px; color: #f1f3f6; letter-spacing: .12em; }
@@ -470,7 +463,6 @@ header.top .waveart, header.top img { display: none !important; }
 .ci-mado .ci-full { height: 556px; }
 @media (max-width: 640px) { .ci-tre .ci-full { height: 368px; } .ci-mado .ci-full { height: 350px; } }
 .chara-top { margin: 24px 0 8px; padding: 0; }
-/* 立ち絵のうしろに学園の校門（おためし） */
 .chara-top .ci-row { position: relative; overflow: hidden; }
 .chara-top .ci-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 456px; background: url(img/chara/gate_bg_1600.webp?v=20261125) 50% 75% / cover no-repeat; pointer-events: none; }
 .chara-top .ci-full, .chara-top .ci-body { position: relative; z-index: 1; }
@@ -503,7 +495,6 @@ header.top .waveart, header.top img { display: none !important; }
 <style>
 .gate{max-width:560px;margin:48px auto 56px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 24px 22px}
 .gate h2{font-size:22px;margin:0 0 6px}
-/* 12-02 なおちゃん「ライセンス入れるところが上部窮屈」: 上の文とのあいだと、箱の中の上に余白 */
 .gate{padding:34px 30px 30px!important}
 .gate h2{margin:0 0 12px}
 .gate .sub{margin-bottom:22px}

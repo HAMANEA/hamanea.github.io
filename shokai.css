@@ -1,5 +1,3 @@
-/* 商品紹介（TRE / NAMI / MADO 共通の形）。はまちゃん 12-02。
-   色は各ページの --gold（その子の色）・--ink・--muted・--line・--surface を使う。形と大きさは 3 ページ同じ。 */
 .sk { margin: 0 auto; }
 .sk-sec { margin: 44px 0; }
 .sk-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 24px; line-height: 1.4; color: var(--ink); }
@@ -30,5 +28,5 @@
   .sk-points { grid-template-columns: 1fr; }
   .sk-h { font-size: 21px; }
   .sk-lead { font-size: 17px; }
-  .sk-shot figcaption { text-align: left; }   /* スマホはパネルの説明を左寄せ（12-05 なおちゃん） */
+  .sk-shot figcaption { text-align: left; }
 }

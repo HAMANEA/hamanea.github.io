@@ -31,7 +31,7 @@ main a:not(.btn) { color: var(--pk); font-weight: 700; text-decoration: underlin
   text-decoration-color: color-mix(in srgb, var(--pk) 55%, transparent); border-radius: 4px; padding: 0 2px; transition: background .15s, color .15s; }
 main a:not(.btn):hover { color: #fff; background: color-mix(in srgb, var(--pk) 30%, transparent); text-decoration-color: var(--pk); }
 main a:not(.btn):active { color: #1a0b12; background: var(--pk); }
-.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 22px; margin: 30px 0 8px; }   /* 12-03 なおちゃん「スマホの上下が詰まった感じ」→ 写真の上下と行の間を広げる */
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 22px; margin: 30px 0 8px; }
 .shots.three { grid-template-columns: repeat(3, 1fr); max-width: 760px; }
 .shots figure { margin: 0; }
 /* 画面写真: 背景（黒）と同化しないよう、スマホの枠のように縁取る */
@@ -73,7 +73,6 @@ main ol.steps.os { margin-top: 8px; }
 </head>
 <body>
 <style>
-/* バナー：グレーのハニカムと回路（EA に入らないページ。2026-11-28） */
 .hero.mech { position: relative; overflow: hidden; isolation: isolate; }
 .hero.mech > .mech-bg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; z-index: -1; pointer-events: none; opacity: .8; }
 .hero.mech > .mech-fade { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(10,11,14,.85) 0%, rgba(10,11,14,.45) 50%, rgba(10,11,14,0) 80%); }
@@ -99,7 +98,6 @@ main ol.steps.os { margin-top: 8px; }
     <span class="tag">REMOTE</span>
     <h1><span class="g">HAMA EA REMOTE</span></h1>
     <p class="lead">HAMA EA REMOTE は、EA のようすと損益を、外出先からスマホで確かめられるページです。スマホでは見るだけです（設定の切りかえは、パソコンの MT5 から）。すべての HAMA の EA で共通です。</p>
-    <!-- 12-03 なおちゃん「PCは紹介と説明だけで、すべてQRで飛んで流れに沿って設定」: パソコンでは QR だけ（開くボタンなし）。スマホではボタン -->
     <div class="qrbox"><img src="img/app/remote_qr.svg" alt="HAMA EA REMOTE を開く QR コード" width="150" height="150"><span><b>スマホで読み取って、はじめてください</b>スマホのカメラで読み取ると、HAMA EA REMOTE が開きます。あとは画面の流れに沿って、ログイン・パスコード・ホーム画面への追加をしてください。</span></div>
     <a class="btn open-app" href="remote.html">リモートを開く <i>→</i></a>
     <p class="hs-note">ホーム画面に追加した方は、ホーム画面の HAMA のアイコンから開いてください（ここから開くと、もう一度ログインがいることがあります）。</p>
@@ -308,7 +306,6 @@ main ol.steps.os { margin-top: 8px; }
 </div></section>
 </main>
 
-<!-- 12-03 なおちゃん「上に戻るボタンを共通で」 -->
 <p id="to-top" style="text-align:center;margin:40px 0 24px"><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border:1px solid #d9b54a;border-radius:999px;color:#d9b54a;text-decoration:none;font-weight:700;font-size:15px;line-height:1">▲ ページの上へもどる</a></p>
 <footer><div class="wrap">
   <p class="disc">投資にはリスクがあります。EA は利益を約束するものではなく、過去の検証結果は将来の成績を保証しません。本ソフトは投資助言ではありません。売買の判断・設定・資金の管理は、ご自身の責任で行ってください。</p>

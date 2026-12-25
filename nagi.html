@@ -220,25 +220,21 @@ body{overflow-wrap:anywhere}
 }
 </style>
 <style>
-/* スマホのブラウザが文字を勝手に大きくして、はみ出すのを止める・表の左の列が 1 文字ずつ折れないように（2026-11-27） */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:600px){.tbl th:first-child,.tbl td:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}}
 </style>
 <style>
-/* ページ全体の背景に、うすいハニカム（なおちゃん 2026-11-28「ハニカム　各ページ全体に入れてほしいね」） */
 body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='38.105'%3E%3Cpath d='M0 19.05 L11 0 H33 L44 19.05 L33 38.105 H11 Z M44 19.05 H66' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1'/%3E%3C/svg%3E"); background-size: 66px 38.105px; }
 </style>
 <style id="name-font-1202">
-/* キャラの英語の名前：丸文字（Fredoka）→ 見出し（HAMA ○○）と同じ角ゴシック・大きめ（なおちゃん 12-02「他のみんなも」） */
 .ci-name { font-family: "Zen Kaku Gothic New", "BIZ UDPGothic", sans-serif !important; font-weight: 900 !important; font-size: 36px !important; letter-spacing: .04em !important; }
 @media (max-width: 640px) { .ci-name { font-size: 30px !important; } }
 </style>
 <style id="nagi-hex-1202">
-/* ナギの顔の上にハニカムが重ならないように、右側（顔のある所）はハニカムを消す（なおちゃん 12-02） */
 header.top .mech-bg { -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 38%, transparent 58%); mask-image: linear-gradient(90deg, #000 0%, #000 38%, transparent 58%); }
 @media (max-width: 640px) { header.top .mech-bg { -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 32%); mask-image: linear-gradient(90deg, #000 0%, transparent 32%); } }
 </style>
-<style>/* 12-03 なおちゃん「デモのボタン外そうか」: メニューを TOP と同じ右寄せに */#hama-bar{letter-spacing:normal}@media (min-width:721px){#hama-bar .lk{display:flex;align-items:center;gap:4px;margin-left:auto}}@media (max-width:720px){#hama-bar .mb{margin-left:auto;width:44px;height:44px}#hama-bar .in{padding:6px 24px}}</style>
+<style>#hama-bar{letter-spacing:normal}@media (min-width:721px){#hama-bar .lk{display:flex;align-items:center;gap:4px;margin-left:auto}}@media (max-width:720px){#hama-bar .mb{margin-left:auto;width:44px;height:44px}#hama-bar .in{padding:6px 24px}}</style>
 <nav id="hama-bar"><div class="in">
 <a class="b" href="index.html"><img src="img/hama_logo.svg" alt=""><span>HAMA<span class="hn" style="color:#1c1e23" aria-hidden="true">N</span>EA学園</span></a>
 <button class="mb" type="button" aria-label="メニュー" aria-expanded="false" onclick="var o=document.getElementById('hama-bar').classList.toggle('open');this.setAttribute('aria-expanded',o)"><span></span><span></span><span></span></button>
@@ -257,7 +253,6 @@ header.top .mech-bg { -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 3
 
 <div class="wrap">
 <style>
-/* バナー：ハニカムと回路（なおちゃん 2026-11-28「B」） */
 header.top { position: relative !important; overflow: hidden !important; isolation: isolate; background: radial-gradient(120% 140% at 80% 20%, color-mix(in srgb, #8c3cdc 18%, #111216) 0%, #0d0e12 60%) !important; }
 header.top .mech-bg { display: block !important; position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; z-index: 0; pointer-events: none; }
 header.top .mech-fade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(10,11,14,.92) 0%, rgba(10,11,14,.6) 45%, rgba(10,11,14,0) 75%); }
@@ -294,7 +289,6 @@ header.top .hd-text { position: relative; z-index: 2; }
 </header>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
 <style>
-/* LV.1 / LV.2 のバナー（ページのいちばん下） */
 .lvb { --c: #4dc3ff; --c2: #bfe9ff; --cbg: #0c2440; margin: 56px 0 8px; }
 .lvb-head { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .32em; color: var(--c); }
 .lvb-head::before, .lvb-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, transparent)); }
@@ -304,7 +298,6 @@ header.top .hd-text { position: relative; z-index: 2; }
 .lvb-card .bg { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: 70% 35%; }
 .lvb-card::before { content: ""; position: absolute; inset: 0; z-index: -1; }
 .lvb-in { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; height: 100%; min-height: 250px; padding: 26px 28px; box-sizing: border-box; }
-/* LV.1（デモ）= シルバー、LV.2 = ゴールド */
 .lvb-1 { --c: #b9bec8; --c2: #f3f5f8; --cbg: #1c1e23; }
 .lvb-2 { --c: #d9b54a; --c2: #fff1b8; }/* LV.1 */
 .lvb-1 { border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 18px 40px rgba(0,0,0,.55), inset 0 0 40px color-mix(in srgb, var(--c) 12%, transparent); transition: transform .2s, box-shadow .2s; }
@@ -338,7 +331,6 @@ header.top .hd-text { position: relative; z-index: 2; }
 .lvb-go i { font-style: normal; transition: transform .2s; }
 .lvb-1:hover .lvb-go i { transform: translateX(4px); }
 .lvb-note { margin: 12px 2px 0; font-size: 12.5px; line-height: 1.7; color: #9a9ea8; }
-/* LV.2（公開待ち） */
 .lvb-2 { border: 1px solid #2f3238; cursor: default; }
 .lvb-2 .bg { filter: grayscale(1) blur(3px) brightness(.45); transform: scale(1.06); }
 .lvb-2::before { background: linear-gradient(90deg, rgba(10,11,14,.92), rgba(10,11,14,.6)), repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px); }
@@ -378,7 +370,6 @@ header.top .waveart, header.top img { display: none !important; }
 .ci-mado { --c: #4fc27f; --c2: #c9f2d9; --cbg: #17281e; }
 .ci-nami { --c: #4dc3ff; --c2: #bfe9ff; --cbg: #0c2440; }
 .ci-full { height: 540px; width: auto; max-width: none; object-fit: contain; justify-self: center; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
-/* 生徒の氏名（ストーリーと同じ形・2026-11-26） */
 .st-full { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 4px; letter-spacing: .06em; }
 .st-full .lb { font-size: 11px; font-weight: 700; color: var(--c); border: 1px solid var(--c); border-radius: 4px; padding: 1px 6px; align-self: center; }
 .st-full b { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 20px; color: #f1f3f6; letter-spacing: .12em; }
@@ -401,7 +392,6 @@ header.top .waveart, header.top img { display: none !important; }
 .ci-mado .ci-full { height: 556px; }
 @media (max-width: 640px) { .ci-tre .ci-full { height: 368px; } .ci-mado .ci-full { height: 350px; } }
 .chara-top { margin: 24px 0 8px; padding: 0; }
-/* 立ち絵のうしろに学園の校門（おためし） */
 .chara-top .ci-row { position: relative; overflow: hidden; }
 .chara-top .ci-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 456px; background: url(img/chara/gate_bg_1600.webp?v=20261125) 50% 75% / cover no-repeat; pointer-events: none; }
 .chara-top .ci-full, .chara-top .ci-body { position: relative; z-index: 1; }
@@ -414,7 +404,6 @@ header.top .waveart, header.top img { display: none !important; }
 .chara-top .ci-text, .chara-top .ci-st, .chara-top .ci-tag, .chara-top .ci-name small { font-family: "Zen Kaku Gothic New", "BIZ UDPGothic", sans-serif; }
 </style>
 <style>
-/* ===== なぎ（白銀）の色。ほかの EA のページの青・金・緑とは別。LV.1 のグレーよりの銀とも分ける（白・黒・銀だけ。なおちゃん 11-26「白 黒 銀ベースで」） ===== */
 :root{
   --bg:#08090c; --surface:#121318; --ink:#f1f3f6; --muted:#a9afba; --line:#2c2f36;
   --sea:#8c93a0; --aqua:#e9edf3; --foam:#cfd6e2; --shoal:#f3f5f9; --gold:#e9edf3; --code:#1a1c22;
@@ -429,7 +418,7 @@ header.top h1 span{background:linear-gradient(180deg,#fff 0%,#e9edf3 55%,#b9c0cc
 #hama-bar .dd-menu a:nth-child(4){color:#f3f5f9}
 /* キャラ紹介（なぎ） */
 .ci-nagi{--c:#e9edf3;--c2:#ffffff;--cbg:#1a1c22;border-color:#4a4e57}
-.ci-nagi .ci-pic{position:relative;display:flex;justify-content:center;align-items:flex-end;height:560px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#ffffff 0%,#f4f6f9 70%,#e9edf2 100%)}   /* 白に近く・影なし（なおちゃん 11-26） */
+.ci-nagi .ci-pic{position:relative;display:flex;justify-content:center;align-items:flex-end;height:560px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#ffffff 0%,#f4f6f9 70%,#e9edf2 100%)}
 .ci-nagi .ci-pic img{position:relative;height:96%;width:auto;max-width:none}
 .ci-nagi .ci-name{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.35)}
 .stray-stamp{display:inline-block;margin:10px 0 12px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:13px;letter-spacing:.18em;line-height:1;padding:8px 16px 7px 18px;color:#fff;background:#0b0c0f;border:3px solid #fff;outline:1px solid #fff;outline-offset:4px;border-radius:6px}
@@ -443,8 +432,7 @@ header.top h1 span{background:linear-gradient(180deg,#fff 0%,#e9edf3 55%,#b9c0cc
 .say p b{display:block;font-size:13px;letter-spacing:.12em;color:#fff;margin-bottom:2px}
 @media (max-width:560px){.say{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px 14px}.say img{width:72px;height:72px}.say p{font-size:14.5px}}
 /* ブレーキの場面（怒りの絵） */
-/* 怒りの場面：大きく強調（なおちゃん 11-26「ここのナギ大きく協調したい」） */
-.brake{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;margin:36px 0 8px;padding:22px 26px;background:linear-gradient(180deg,#ffffff 0%,#f4f6f9 70%,#e9edf2 100%);border:0;border-radius:18px}   /* 絵と同じ白の背景に黒い文字（なおちゃん 11-26） */
+.brake{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;margin:36px 0 8px;padding:22px 26px;background:linear-gradient(180deg,#ffffff 0%,#f4f6f9 70%,#e9edf2 100%);border:0;border-radius:18px}
 .brake .pic{height:560px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;background:none}
 .brake .pic img{height:100%;width:auto;max-width:none}
 .od{display:block;margin:24px 0 30px;padding:8px 32px 24px;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#ffffff 0%,#f4f6f9 70%,#e9edf2 100%);color:#0b0c0f}
@@ -473,7 +461,7 @@ header.top h1 span{background:linear-gradient(180deg,#fff 0%,#e9edf3 55%,#b9c0cc
 .part.odp{background:#f4f6f9;border-color:#fff}.part.odp b{color:#8c3cdc}.part.odp .pn,.part.odp small{color:#4a4e57}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #hama-bar .mb{margin-left:auto!important}   /* デモのボタンがないので、メニューのボタンを右へ */
-@media (max-width:600px){.tbl th:first-child,.tbl td:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}}   /* 表の左の列が 1 文字ずつ折れないように（11-27） */   /* スマホのブラウザが文字を勝手に大きくして、はみ出すのを止める（11-27） */
+@media (max-width:600px){.tbl th:first-child,.tbl td:first-child{min-width:4.8em;word-break:keep-all;overflow-wrap:normal}}
 .brake.leave{margin:22px 0 28px}
 .mdb{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 30px}
 .mdb-c{display:flex;flex-direction:column;gap:6px;padding:22px 24px;border-radius:16px;text-decoration:none!important;transition:transform .15s}
@@ -496,7 +484,7 @@ html{scroll-padding-top:70px}
 .brake.leave .pic{height:640px}
 .brake.leave q{font-size:clamp(28px,4vw,46px)}
 @media (max-width:640px){.brake.leave .pic{height:460px}}
-.brake.face{padding:0;overflow:hidden;gap:0}   /* まわりの余白なし（なおちゃん 11-26） */
+.brake.face{padding:0;overflow:hidden;gap:0}
 .brake.face .pic{border-radius:0}
 .brake.face > div:last-child{padding:24px 28px}
 .brake.face .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0%;transform:scale(1.45);transform-origin:50% 12%}
@@ -530,7 +518,7 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
 
 <div class="brake leave"><div class="pic"><img src="img/chara/nagi_angry_big.webp?v=20261126" alt="怒っているなぎ" loading="lazy"></div>
 <div><q><b>あたしは、<br>好きに<br>飛びたいの！</b>自由にやらせて！</q></div></div>
-<div class="mdb">   <!-- 絵の下のバナー：標準＝シルバー / OVER DRIVE 改＝紫（なおちゃん 11-27） -->
+<div class="mdb">
 <a class="mdb-c std" href="#s1"><span class="mdb-k">OFF ／ はじめはこちら</span><b>標準設定</b><p>学園のころのロジックで飛びます。ロットは、HIGH・MID・LOW・固定から選べます。</p><i>くわしく →</i></a>
 <a class="mdb-c odb" href="#od"><span class="mdb-k">ON ／ HAMA NAGI LV5 だけ</span><b>OVER DRIVE <em>改</em></b><p>ロジックの数字を、ぜんぶ自分で決める自由設計。ロットは、HIGH・MID・LOW・固定から選べます。</p><i>くわしく →</i></a>
 </div>
@@ -548,7 +536,7 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
 <p>A と B は別々に動きます。<span class="nw">決済</span> <span class="nw">相殺</span> <span class="nw">本数</span> も混ぜません。A が<b class="long">買い</b>、B が<b class="short">売り</b>を同時に持つこともあるので、両建できる口座で使ってください。</p>
 <p class="small">ロットは、標準設定でも OVER DRIVE 改でも、HIGH・MID・LOW・固定から選べます。<span class="nw">損切り</span> <span class="nw">利確</span> <span class="nw">時間帯</span> <span class="nw">曜日</span> などは、パネルで変えられます。</p>
 </section>
-<section class="od" id="od" aria-label="OVER DRIVE 改">   <!-- OVER DRIVE 改（なおちゃん 11-27「インパクトありで強調して、あたしは好きにの画像」） -->
+<section class="od" id="od" aria-label="OVER DRIVE 改">
 <div class="od-body">
 <p class="od-tag">HAMA NAGI LV5 だけの機体</p>
 <h2 class="od-title"><span>OVER DRIVE</span><b>改</b></h2>
@@ -584,7 +572,6 @@ header.top .hd-text{position:relative;z-index:1;max-width:56%!important}
 <li>本ソフトを使って生じた損失について、販売元は責任を負いません。</li>
 </ul>
 </section>
-<!-- 12-03 なおちゃん「上に戻るボタンを共通で」 -->
 <p id="to-top" style="text-align:center;margin:40px 0 24px"><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border:1px solid #c9ced8;border-radius:999px;color:#c9ced8;text-decoration:none;font-weight:700;font-size:15px;line-height:1">▲ ページの上へもどる</a></p>
 <svg class="wavefoot" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0 50 C 80 20,160 20,250 50 S 420 80,500 50 S 670 20,750 50 S 920 80,1000 50 L1000 120 L0 120 Z" fill="#24262c"/>

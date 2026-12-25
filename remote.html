@@ -33,8 +33,7 @@ button{cursor:pointer}
 .top.stick .back{padding:8px 14px 8px 0;font-size:15px;font-weight:700;color:var(--tx)}
 .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.08em;color:var(--tx);text-decoration:none}
 .logo img{width:26px;height:26px}
-.helpbtn{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;text-decoration:none;color:var(--tx)}   /* 12-03 なおちゃん「三本線の左に説明ボタン」 */
-/* 12-03 なおちゃん「ホーム画面に追加がなかなかわかんない人おおい」→ まだ追加していない人だけに札を出す */
+.helpbtn{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;text-decoration:none;color:var(--tx)}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--tx)}
 .a2hs img{width:30px;height:30px;border-radius:7px;flex:none}
 .a2hs .t{flex:1;line-height:1.5}.a2hs .t small{display:block;color:var(--sub);font-size:11.5px}
@@ -45,7 +44,7 @@ button{cursor:pointer}
 .hsteps li:last-child{border-bottom:0}
 .hsteps li::before{content:counter(hs);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:var(--btn);color:var(--inv);font-size:13px;font-weight:700;text-align:center;line-height:24px}
 .hsteps .ic{display:inline-block;vertical-align:-4px;margin:0 2px}
-.logo .lgsub{margin-left:-2px;font-weight:400;letter-spacing:.14em;color:var(--sub);font-size:.86em}   /* 12-03 なおちゃん「HAMA の後に英語でリモート」「間に EA 入れて」 */
+.logo .lgsub{margin-left:-2px;font-weight:400;letter-spacing:.14em;color:var(--sub);font-size:.86em}
 :root[data-theme="light"] .logo img{filter:invert(1)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo img{filter:invert(1)}}
 .ibtn{background:transparent;border:1px solid var(--line);color:var(--tx);border-radius:10px;min-width:38px;height:34px;padding:0 8px;position:relative}
@@ -77,12 +76,11 @@ button{cursor:pointer}
 .accs button.on .rd{border:5px solid var(--btn)}
 .accs .an{font-weight:700;font-size:15px;letter-spacing:.03em}
 .an4{font-size:12px;color:var(--sub);font-weight:400;margin-left:4px}
-.aed{display:inline-block;margin-left:8px;padding:0 7px;font-size:12px;font-weight:400;color:var(--sub);border:1px solid var(--line);border-radius:8px;line-height:20px;cursor:pointer;vertical-align:1px}   /* 12-14 なおちゃん「口座選択で自分で名前」 */
+.aed{display:inline-block;margin-left:8px;padding:0 7px;font-size:12px;font-weight:400;color:var(--sub);border:1px solid var(--line);border-radius:8px;line-height:20px;cursor:pointer;vertical-align:1px}
 .accs .as{font-size:12px;color:var(--sub)}
 .accs .as.sv{font-size:11px;letter-spacing:.02em;word-break:break-all}
 .accs .ab{text-align:right;font-weight:700;font-size:14px;white-space:nowrap}
 .accs .ab .bad{display:block;font-size:11px;color:var(--red);font-weight:400}
-/* 12-03 なおちゃん「口座が沢山あると縦スクロールがながい」→ 口座は 1 行だけ出し、押すと一覧（下から出る）で選ぶ */
 .accs button.accsel{grid-template-columns:1fr auto 14px;color:var(--tx)}
 .accs button.accsel .sw2{font-size:12px;color:var(--sub);text-align:right;white-space:nowrap}
 .accs button.accsel .sw2 .bad{display:block;color:var(--red)}
@@ -122,7 +120,6 @@ button{cursor:pointer}
 .menu{position:fixed;inset:0;z-index:20}
 .menu[hidden]{display:none}
 .mback{position:absolute;inset:0;background:rgba(0,0,0,.25);touch-action:none}
-/* 12-02 なおちゃん「スクロールすると後ろの一覧が動いちゃう」: メニューの中だけでスクロールし、後ろは止める */
 .msheet{max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html.mopen,html.mopen body{overflow:hidden;overscroll-behavior:none}
 .msheet{position:absolute;top:calc(10px + env(safe-area-inset-top));right:max(12px,calc((100vw - 460px) / 2 + 12px));width:min(300px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px 8px;box-shadow:0 14px 34px rgba(0,0,0,.35);transform-origin:top right;animation:pop .15s ease-out}
@@ -174,7 +171,6 @@ details[open] .ch{transform:rotate(90deg)}
 .go:disabled{opacity:.4}
 .link{background:none;border:0;color:var(--nami);padding:0;font-size:13px;text-decoration:underline}
 .small{font-size:12px;color:var(--sub);margin-top:10px}
-/* 12-07 なおちゃん: 詳しい画面のステータス（2 列の小さい箱）と P / L（パネルと同じ並び）。見本 docs/mock/remote_v2_mock.html */
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .stb{background:var(--page);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--sub)}
 .stb b{display:block;color:var(--tx);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -184,17 +180,14 @@ details[open] .ch{transform:rotate(90deg)}
 .plg .big{font-size:22px}
 .plg .ind{padding-left:1em;color:var(--sub)}
 .plg .sep{grid-column:1/3;border-top:1px dashed var(--line);margin:2px 0}
-/* 12-07 技（必殺技）の欄。名前・状態・ひとことは EA が送る sk をそのまま出す（ページに技の名前を書かない） */
 .skb{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--c);border-radius:12px;padding:10px 12px;margin-top:8px}
 .skb>span:first-child{min-width:0}.skb .nm{font-weight:800;color:var(--c);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .skb .note{font-size:11px;color:var(--sub);margin-top:2px}
 .skb .tg{font-size:12px;font-weight:700;border:1px solid var(--c);border-radius:8px;padding:2px 8px;color:var(--c);white-space:nowrap}
 .skb.fire{background:var(--c)}.skb.fire .nm,.skb.fire .note,.skb.fire .tg{color:var(--inv);border-color:var(--inv)}
 .skb.off>span:first-child,.skb.off .tg{opacity:.55}
-/* 12-15 なおちゃん「パネルと同じ枠」: 技の ON・OFF は技の枠の中に（ボタンの欄には出さない） */
 .skb .skr{display:flex;align-items:center;gap:8px;flex:none}
 .skb.fire .sw.on{background:var(--inv)}.skb.fire .sw.on::after{background:var(--c)}
-/* 12-07 スマホ v2: 見守り中・口座の余裕バー・ポジションの建値/SL/TP・成績・決済の一覧 */
 .watch{font-size:11.5px;color:var(--ok);margin:-2px 0 6px;display:flex;align-items:center;gap:6px}
 .watch i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:wpulse 1.6s infinite}
 @keyframes wpulse{50%{opacity:.25}}
@@ -220,7 +213,6 @@ details[open] .ch{transform:rotate(90deg)}
 .stbar i{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--tx);border-radius:2px}
 .stlb{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);margin-top:2px}
 .seg button:disabled{opacity:.35}
-/* 12-20 見るだけ: 設定の ON・OFF の札、ロットの並び（押せない）、CONTROL MODE の ■ ランプ */
 .vtg{flex:none;font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:3px 10px;color:var(--sub);white-space:nowrap}
 .vtg.ok{color:var(--ok);border-color:var(--ok)}
 .vseg span{flex:1;text-align:center;color:var(--sub);padding:8px 0;border-radius:9px;font-size:14px}
@@ -279,7 +271,6 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="wrap">
 
 <!-- ログイン -->
-<!-- パスコードのロック（12-03 なおちゃん「口座に関わる事だからセキュリティないとこわい」）。数字はこのスマホだけに、元に戻せない形で覚える -->
 <div class="scr" id="lock">
 <div class="top"><span class="logo"><img src="img/hama_logo.svg" alt="">HAMA<span class="lgsub">EA REMOTE</span></span></div>
 <div class="card">
@@ -437,7 +428,6 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="set"><div>EA がオフラインになったとき（戻ったときも）</div><div class="seg nseg" data-p="stop"><button data-v="1">メール＋アプリ</button><button data-v="0">アプリだけ</button></div></div>
 <div class="set"><div>EA が起動・再起動したとき</div><div class="seg nseg" data-p="start"><button data-v="1">メール＋アプリ</button><button data-v="0">アプリだけ</button></div></div>
 <div class="set"><div>「自動売買」が OFF・ON になったとき</div><div class="seg nseg" data-p="auto"><button data-v="1">メール＋アプリ</button><button data-v="0">アプリだけ</button></div></div>
-<!-- 12-20 見るだけ: 「スマホからの設定が切り替わったとき」はもう起きないので出さない -->
 <div class="set"><div class="lbl">オフラインと判断するまで</div>
 <div class="seg" id="minseg" style="margin-top:8px"><button data-m="5">5 分</button><button data-m="10">10 分</button><button data-m="30">30 分</button></div></div>
 <p class="small">※ MT5 のスマホアプリの通知（MetaQuotes ID）を設定すると、起動・「自動売買」OFF は、EA からすぐプッシュ通知でも届きます。</p>
@@ -450,11 +440,10 @@ const API = 'https://script.google.com/macros/s/AKfycbxVILsMUm1UMdNhgRQVQgXre6H6
 const MOCK = /[?&]mock=1/.test(location.search);
 const EA = { TRE: ['TREND G3 LV.1', 'tre'], NAMI: ['NAMITORE G4 LV.1', 'nami'], MADO: ['MADOUME G7 LV.1', 'mado'], TRE2: ['TREND G3 LV.2', 'tre'], NAMI2: ['NAMITORE G4 LV.2', 'nami'], MADO2: ['MADOUME G7 LV.2', 'mado'], TRE3: ['TREND G4 LV.3', 'tre'], NAMI3: ['NAMITORE G4 LV.3', 'nami'], MADO3: ['MADOUME G7 LV.3', 'mado'], TRE4: ['TREND G4 LV.4', 'tre'], NAMI4: ['NAMITORE G4 LV.4', 'nami'], MADO4: ['MADOUME G7 LV.4', 'mado'], TREJ: ['TREND G3 JP', 'tre'], NAMIJ: ['NAMITORE G4 JP', 'nami'], MADOJ: ['MADOUME G7 JP', 'mado'], NAMI5: ['NAGI LV.5', 'nagi'], NAGI5: ['NAGI LV.5', 'nagi'] };
 const EA_ORDER = ['TRE', 'TRE2', 'TRE3', 'TRE4', 'NAMI', 'NAMI2', 'NAMI3', 'NAMI4', 'MADO', 'MADO2', 'MADO3', 'MADO4', 'NAGI5', 'NAMI5', 'TREJ', 'NAMIJ', 'MADOJ'];
-// 名前の「LV.1 / LV.2」を、目立つ札にして出す（LV.1 と LV.2 を同時に動かしても見分けやすく）
 // 口座のサーバー名（EA が知らせてくる名前。いちばん新しく連絡があった EA のもの）
 const srvOf = g => { const x = g.filter(u => u.srv).sort((a, b) => (b.seen || 0) - (a.seen || 0))[0]; return x ? x.srv : ''; };
 const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt lv${d}">${t}</span>`);
-const LOTN = ['HIGH', 'MID', 'LOW'];   // 12-20 なおちゃん: 攻め→HIGH・標準→MID・守り→LOW（EA が送る値は 0/1/2 のまま）
+const LOTN = ['HIGH', 'MID', 'LOW'];
 const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
 const PAGE_VER = '20261224c';
@@ -473,15 +462,11 @@ checkVer();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); });
 const $ = id => document.getElementById(id);
 const store ={ get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-// 一覧にかくす口座（なおちゃん 12-01「見たくない口座の管理」）。このスマホ（ブラウザ）だけに覚える
 let hide = (() => { try { const a = JSON.parse(store.get('hama_hide') || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } })();
 const isHid = a => hide.indexOf(String(a)) >= 0;
 function setHide(a, h) { a = String(a); hide = hide.filter(x => x !== a); if (h) hide.push(a); store.set('hama_hide', hide.length ? JSON.stringify(hide) : null); }
-// 一覧から外した EA（12-02 なおちゃん「前にのせてたEAを消したい」）。unit → 外したときの最後の連絡の時刻。そのあと EA がまた連絡してきたら自動で戻る
 let hideU = (() => { try { const o = JSON.parse(store.get('hama_hideu') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
-// 12-24 なおちゃん「消したのにまた復活」: 一度連絡が来ただけでは戻さない。外したあとに連絡があり、いま動いているときだけ出す（止まればまた隠れる）
 const isHidU = u => hideU[u.unit] !== undefined && !((u.seen || 0) > hideU[u.unit] && ((data && data.now) || Date.now()) - (u.seen || 0) <= LOST_MS);
-// 口座の名前（このスマホだけ。12-14 なおちゃん）
 let accNm = (() => { try { const o = JSON.parse(store.get('hama_accname') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
 const accLbl = a => accNm[a] ? esc(accNm[a]) + `<small class="an4">****${a.slice(-4)}</small>` : '口座 ****' + a.slice(-4);
 function editAccName(a) { const v = prompt('この口座の名前（このスマホだけに保存されます）\n空にすると「口座 ****' + a.slice(-4) + '」に戻ります', accNm[a] || ''); if (v === null) return false; const t = v.trim().slice(0, 20); if (t) accNm[a] = t; else delete accNm[a]; store.set('hama_accname', Object.keys(accNm).length ? JSON.stringify(accNm) : null); return true; }
@@ -508,7 +493,6 @@ function paintTabs() {
   $('toscore').classList.toggle('on', curScr === 'score');
   $('tonotice').classList.toggle('on', curScr === 'notice');
 }
-// スマホのスワイプ（ブラウザの戻る）でも一覧に戻れるように、一覧 → 下の画面へ行くときだけ履歴を 1 つ積む（なおちゃん 11-27「直して」）
 const BASE_SCR = ['home', 'login'];
 let pushed = false;
 function show(s, fromPop) {
@@ -741,7 +725,6 @@ function weekendClosed() {
   const j = new Date((data && data.now || Date.now()) + 9 * 3600000), w = j.getUTCDay(), h = j.getUTCHours();   // 日本時間
   return (w === 6 && h >= 9) || w === 0 || (w === 1 && h < mondayOpenJst(j));
 }
-// 月曜に相場が開く時刻（日本時間）: アメリカの夏時間（3 月の第 2 日曜〜11 月の第 1 日曜）は 7 時、冬時間は 8 時（12-07 なおちゃん）
 function mondayOpenJst(j) {
   const y = j.getUTCFullYear(), sun = (mo, n) => 1 + (7 - new Date(Date.UTC(y, mo, 1)).getUTCDay()) % 7 + 7 * (n - 1);
   const t = Date.UTC(y, j.getUTCMonth(), j.getUTCDate());
@@ -755,7 +738,6 @@ async function load(go) {
   if (!r.ok) { tok = null; store.set('hama_tok', null); show('login'); if (r.ng !== 'login') $('lerr').textContent = '読み込めませんでした'; return; }
   data = r;
   // 週末（日本時間 土曜 9:00〜月曜 7:00）は市場が閉まっていて、EA は金曜の「きょう」の数字を送り続ける。
-  // 新しい日の決済・含み損益の幅は 0 / なしにする（12-05 なおちゃん）
   if (weekendClosed()) data.units.forEach(u => { if (u.s) { u.s.day = '0'; u.s.cl = ''; u.s.fx = ''; } });
   renderHome(); renderNotes();
   if ($('detail').classList.contains('on')) renderDetail();
@@ -773,7 +755,6 @@ function accounts() {
     const best = {};
     m[a].forEach(u => { if (!best[u.ea] || (u.seen || 0) > (best[u.ea].seen || 0)) best[u.ea] = u; });
     m[a] = m[a].filter(u => best[u.ea] === u);
-    // 同じ口座で、同じ EA のほかのレベル（LV.1 ⇔ LV.2 など）が動いていたら、もう連絡の来ない古いほうは「前の記録」にする
     // （一覧の下の「前に動いていた EA」にしまう。要確認・合計には数えない。開けば最後に届いたようすを見られる）
     const ser = e => String(e).replace(/\d+$/, ''), live = u => u.seen && !u.alerted && data.now - u.seen <= LOST_MS;
     m[a].forEach(u => { u.old = !live(u) && m[a].some(v => v !== u && ser(v.ea) === ser(u.ea) && live(v) && (v.seen || 0) > (u.seen || 0)); });
@@ -829,7 +810,6 @@ function renderHome() {
 document.querySelectorAll('#accseg button[data-acc]').forEach(b => b.onclick = () => { const same = cur === b.dataset.acc; cur = b.dataset.acc; store.set('hama_acc', cur); if (!same) accSel = null; renderHome(); show('home'); });
 $('tonotice').onclick = () => show('notice');
 
-// ===== 詳しい画面（スマホ v2・12-07 なおちゃん「全部すすめて」。見本 docs/mock/remote_v2_mock.html の 9 つの並び） =====
 // v2 の EA が送るもの: pos（建値・SL・TP つき）、sk（技）、sw（スイッチ）、ss（つながり・スプレッド・最後の値段から秒・最後のエントリー・止まっているかも）、
 // ac（必要証拠金・余剰証拠金・維持率）、hx（決済の一覧）。units[].exp（ライセンスの期限）。前の EA は送らないので、その欄は出さない
 let scTab = 'd', hxAll = false;
@@ -852,7 +832,6 @@ function renderDetail() {
   if (!u) { show('home'); return; }
   const e = EA[u.ea] || [u.ea, 'tre'], s = u.s || {}, st = status(u), c = s.cur;
   $('dacc').textContent = (u.demo ? 'デモ口座' : 'リアル口座') + ' ****' + u.acc.slice(-4) + (u.srv ? ' ・ ' + u.srv : '');
-  // 12-20 見るだけ: EA から届いた「いまの状態」だけを見せる（スマホから送った命令は使わない）
   const lot = Number(s.lot);
   const en = String(s.en || '').charAt(0) !== '0';
   const off = u.old || st[1] === 'オフライン';
@@ -872,7 +851,6 @@ function renderDetail() {
   ${hxCard(u, c)}
   ${viewCard(u, en, lot)}
   ${off ? '<button class="oldtg" id="hideu" style="border:1px solid var(--line);border-radius:12px;text-align:center;margin-top:6px">この EA を一覧から外す<small>もう使っていない EA を、このスマホの一覧から消します。EA がまた動いているあいだだけ、一覧に出ます</small></button>' : ''}</div>`;
-  // 12-20 なおちゃん「見るだけの方が安全」: スマホからの切りかえはしない（ボタンは置かず、いまの状態だけ見せる）
   $('dbody').querySelectorAll('.tabs button[data-t]').forEach(b => b.onclick = () => { scTab = b.dataset.t; renderDetail(); });
   const hm = $('hxmore'); if (hm) hm.onclick = () => { hxAll = !hxAll; renderDetail(); };
   const hb = $('hideu'); if (hb) hb.onclick = () => { if (!confirm(`${(EA[u.ea] || [u.ea])[0]}（口座 ****${String(u.acc).slice(-4)}）を、一覧から外しますか？
@@ -936,7 +914,6 @@ function skCard(u) {
   const ks = parseSk(u);
   if (!ks.length) return '';
   const tag = k => !k.on || k.st === 'off' ? 'OFF' : k.st === 'fire' ? '発動' : '待機';
-  // 12-20 見るだけ: 技の ON・OFF はスマホからは切りかえない。札（OFF・待機・発動）でいまの状態だけ見せる
   return `<div class="card"><h2>技</h2>` + ks.map(k =>
     `<div class="skb ${!k.on || k.st === 'off' ? 'off' : k.st === 'fire' ? 'fire' : ''}"><span><div class="nm">♦ ${esc(k.name)} ♦</div>${k.note ? `<div class="note">${esc(k.note)}</div>` : ''}</span><span class="skr"><span class="tg">${tag(k)}</span></span></div>`).join('') + `</div>`;
 }
@@ -990,7 +967,6 @@ function hxCard(u, c) {
   return `<div class="card"><h2>決済したトレード</h2><div class="hist">` + shown.map(x => `<div><span>${tsTx(x[3])}</span><span class="${x[0] === 'B' ? 'plus' : 'minus'}">${x[0] === 'B' ? '買い' : '売り'} ${lotf(Number(x[2] || 0))}</span><span class="v ${cls(x[1])}">${money(x[1], c)}</span></div>`).join('') + `</div>` +
     (a.length > 6 ? `<button class="link" id="hxmore" style="display:block;margin:8px auto 0">${hxAll ? 'たたむ ▴' : 'もっと見る ▾'}</button>` : '') + `</div>`;
 }
-// 9. 設定（見るだけ・12-20 なおちゃん「見るだけの方が安全」「今までの攻めとかも見るだけにしよう」）
 //    買い・売り・新規エントリー・指標停止・ロットの いまの状態だけを出す。スマホからは切りかえない（ボタンを置かない）
 function viewCard(u, en, lot) {
   const sw = swMap(u);
@@ -1005,11 +981,8 @@ function viewCard(u, en, lot) {
   return `<div class="card"><h2>設定<small class="today">見るだけ</small></h2>${h}` +
     `<p class="small">🔒 スマホでは、いまの状態を見るだけです。切りかえは、パソコンの MT5 の EA のパネルからどうぞ。</p></div>`;
 }
-// CONTROL MODE（12-20 なおちゃん・見るだけ）: EA が送る cm「モード,ランプ」（例「S,N」）。前の EA は送らないので、その欄は出さない
-//   モード S = SMART DRIVE / G = SAFETY GUARD / O = OFF。名前だけ出す
-//   ランプ N = NORMAL（青・EA と同じ色 12-22）/ C = CAUTION（黄）/ D = DANGER（赤）
 const CM_TITLE = 'CONTROL MODE';
-const CM_MODE = { S: 'SMART DRIVE', G: 'SAFETY GUARD', O: 'OFF' };   // 12-20 なおちゃん「CONTROL MODE／SAFETY GUARD／SMART DRIVE」
+const CM_MODE = { S: 'SMART DRIVE', G: 'SAFETY GUARD', O: 'OFF' };
 const CM_LAMP = { N: ['NORMAL', 'ok'], C: ['CAUTION', 'warn'], D: ['DANGER', 'bad'] };
 function cmOf(u) {
   const a = String(u.s && u.s.cm || '').toUpperCase().split(',');
@@ -1041,7 +1014,7 @@ function fxCard(s, c) {
 }
 // ===== 成績の画面（EA ごと。EA が送ってくる日ごとの成績から作る） =====
 let scSel = null; const scCache = {};
-const SC_ALL = '*ALL';   // 12-24 なおちゃん「合算のもつくって」: この口座の EA を全部足した成績
+const SC_ALL = '*ALL';
 // 日ごとの成績を、同じ日どうし足す
 function mergeDays(list) {
   const m = {}; list.forEach(D => D.forEach(x => { const k = ymd(x.d), y = m[k] || (m[k] = { d: x.d, pl: 0, lp: 0, sp: 0, n: 0, w: 0, gp: 0, gl: 0 });
@@ -1063,7 +1036,6 @@ function agg(rows) {
 }
 const pfs = v => isFinite(v) ? v.toFixed(2) : (v === Infinity ? '—（負けなし）' : '—');
 const winp = r => r.n ? Math.round(r.w / r.n * 100) + '%' : '—';
-// 12-24: 載せかえる前の EA（前に動いていた EA）は成績のボタンに出さない
 function scoreUnits() { const accs = accounts(); return accSel && accs[accSel] ? accs[accSel].filter(u => !u.old).sort((a, b) => EA_ORDER.indexOf(a.ea) - EA_ORDER.indexOf(b.ea)) : []; }
 async function openScore() {
   const us = scoreUnits();
@@ -1201,7 +1173,7 @@ function mockApi(op, q) {
   if (op === 'r_reset') return { ok: 1, to: 'ex***@mail.jp' };
   if (op === 'r_setpw') return { ok: 1, tok: 'mock' };
   if (op === 'r_state') return { ok: 1, now: now, units: D.units, notes: D.notes, prefs: D.prefs, mail: 'ex***@mail.jp' };
-  if (op === 'r_cmd') return { ng: 'view' };   // 12-20 見るだけ（本物のサーバーと同じ答え）
+  if (op === 'r_cmd') return { ng: 'view' };
   if (op === 'r_prefs') { D.prefs = q.prefs; return { ok: 1 }; }
   if (op === 'r_score') { // 見本: それらしい日ごとの成績（土日は休み）
     let s = [], d = new Date(); d.setDate(d.getDate() - 200); let seed = q.unit.length * 7;
