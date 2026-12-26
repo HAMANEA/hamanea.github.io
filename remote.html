@@ -263,6 +263,12 @@ h2{font-size:15px;margin:2px 0 8px}
 .eye{position:absolute;right:8px;top:12px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--sub);font-size:13px}
 .remember{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:-6px 0 12px}
 .remember input{width:18px;height:18px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lkwait{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;font-size:16px}
+.lkwait[hidden]{display:none}
+#busy{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:rgba(20,22,30,.94);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:15px;white-space:nowrap;pointer-events:none}
+#busy[hidden]{display:none}
 </style>
 <script>
 // 表示モード: auto（スマホの設定に合わせる）/ light / dark。この端末だけに覚える
@@ -270,6 +276,7 @@ h2{font-size:15px;margin:2px 0 8px}
 </script>
 </head>
 <body>
+<div id="busy" role="status" hidden><i class="spin"></i>読み込んでいます…</div>
 <div class="wrap">
 
 <!-- ログイン -->
@@ -280,6 +287,7 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="lbl" id="lkmsg">パスコードを入れてください</div>
 <input class="in" id="lkin" type="tel" inputmode="numeric" autocomplete="one-time-code" name="hama-pc-x" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" maxlength="6" style="letter-spacing:.4em;text-align:center;font-size:22px">
 <div class="err" id="lkerr"></div>
+<div class="lkwait" id="lkwait" role="status" hidden><i class="spin"></i>読み込んでいます…</div>
 <button class="go" id="lkgo">OK</button>
 <p class="small" style="text-align:center"><button class="link" id="lkforgot">パスコードを忘れた</button><button class="link" id="lkcancel" hidden>やめる</button></p>
 </div>
@@ -394,7 +402,7 @@ h2{font-size:15px;margin:2px 0 8px}
 <div class="mitem"><div class="lbl" style="margin-bottom:8px">表示モード</div>
 <div class="seg" id="themeseg"><button data-t="auto">自動</button><button data-t="light">ライト</button><button data-t="dark">ダーク</button></div></div>
 <details class="mitem" id="maccd"><summary class="mlink"><span>表示する口座<div class="lbl" id="mhid"></div></span><span class="ch">›</span></summary>
-<p class="small" style="margin:8px 0 4px">見たくない口座は OFF にすると、一覧に出なくなります。このスマホだけの設定です（EA はそのまま動きます）。</p><div id="acclist"></div><div id="eahid"></div></details>
+<p class="small" style="margin:8px 0 4px">見たくない口座は OFF にすると、一覧に出なくなります。このスマホだけの設定です（EA はそのまま動きます）。使っていない口座は、OFF にすると「この口座を消す」が出ます（最後の連絡から 30 分たったあと）。</p><div id="acclist"></div><div id="eahid"></div></details>
 <details class="mitem" id="mpind"><summary class="mlink"><span>パスコード<div class="lbl" id="mpinl"></div></span><span class="ch">›</span></summary>
 <p class="small" style="margin:8px 0 6px">開いたときと、ほかのアプリから 1 分以上たって戻ったときに、数字でロックします。このスマホだけの設定です。忘れたときは、ロックの画面の「パスコードを忘れた」から、パスワードでログインし直してください。外すと、次にパスワードでログインするまで聞きません。</p>
 <div style="display:flex;gap:8px;margin:0 0 6px"><button class="go" id="mpinset" style="flex:1;padding:9px;font-size:14px">決める</button><button class="go" id="mpinoff" style="flex:1;padding:9px;font-size:14px;background:transparent;color:var(--tx);border:1px solid var(--line)">外す</button></div></details>
@@ -449,7 +457,7 @@ const LOTN = ['HIGH', 'MID', 'LOW'];
 const LOST_MS = 15 * 60 * 1000;   // これより長く連絡がなければ「オフライン」（受けとる側は 10 分ごとにしか書き残さないので、それより長く）
 const OLD_GAP_MS = 30 * 60 * 1000;   // 同じ子の新しい版より、これ以上前に連絡が止まった EA は「前に動いていた EA」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261227d';
+const PAGE_VER = '20261227f';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -481,11 +489,21 @@ const pinOn = () => { try { const p = JSON.parse(store.get(PIN_K) || 'null'); re
 async function pinHash(code, salt) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + code)); return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join(''); }
 let tok = store.get('hama_tok'), data = null, cur = store.get('hama_acc') || 'real', accSel = null, sel = null, timer = null, seenNotes = Number(store.get('hama_seen') || 0);
 
-async function api(op, body) {
+async function apiRaw(op, body) {
   if (MOCK) return mockApi(op, Object.assign({ op }, body || {}));
   const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ op, tok }, body || {})) });
   return r.json();
 }
+// ボタンを押して始まった通信のあいだだけ「読み込んでいます…」を出す（自動の更新では出さない）
+let tapAt = 0, busyN = 0;
+document.addEventListener('click', () => { tapAt = Date.now(); }, true);
+document.addEventListener('change', () => { tapAt = Date.now(); }, true);
+async function api(op, body) {
+  if (Date.now() - tapAt > 1000) return apiRaw(op, body);
+  busyN++; paintBusy();
+  try { return await apiRaw(op, body); } finally { busyN--; paintBusy(); }
+}
+function paintBusy() { $('busy').hidden = !busyN || !$('lkwait').hidden; }
 // 下のボタンは、ログインしたあとの画面（一覧・詳細・成績・お知らせ）すべてに出す。今の画面のボタンを光らせる
 const TAB_SCR = ['home', 'detail', 'score', 'notice'];
 let curScr = '';
@@ -650,7 +668,7 @@ function paintHide() {
   (data ? data.units : []).forEach(u => { const k = (u.demo ? 'd' : 'r') + u.acc; (m[k] = m[k] || { acc: u.acc, demo: u.demo, us: [] }).us.push(u); });
   const g = Object.values(m).sort((a, b) => (a.demo - b.demo) || String(a.acc).localeCompare(String(b.acc)));
   $('mhid').textContent = hide.length ? `${hide.length} つの口座をかくしています` : '';
-  box.innerHTML = g.length ? g.map(x => `<div class="hrow"><span class="hn">${x.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(x.acc).slice(-4))}<small>${esc(srvOf(x.us) || '')}${srvOf(x.us) ? ' ・ ' : ''}EA ${new Set(x.us.map(u => u.ea)).size} つ</small></span><button class="sw ${isHid(x.acc) ? '' : 'on'}" data-h="${esc(String(x.acc))}" aria-label="表示"></button></div>${canForget(x) ? `<div class="fgrow"><button class="link" data-fg="${esc(String(x.acc))}" data-fd="${x.demo ? 1 : 0}">この口座を消す</button></div>` : ''}`).join('') : '<div class="empty">まだ口座がありません</div>';
+  box.innerHTML = g.length ? g.map(x => `<div class="hrow"><span class="hn">${x.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(x.acc).slice(-4))}<small>${esc(srvOf(x.us) || '')}${srvOf(x.us) ? ' ・ ' : ''}EA ${new Set(x.us.map(u => u.ea)).size} つ</small></span><button class="sw ${isHid(x.acc) ? '' : 'on'}" data-h="${esc(String(x.acc))}" aria-label="表示"></button></div>${isHid(x.acc) && canForget(x) ? `<div class="fgrow"><button class="link" data-fg="${esc(String(x.acc))}" data-fd="${x.demo ? 1 : 0}">この口座を消す</button></div>` : ''}`).join('') : '<div class="empty">まだ口座がありません</div>';
   box.querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { setHide(b.dataset.h, !isHid(b.dataset.h)); paintHide(); if (data) { accSel = null; renderHome(); } });
   box.querySelectorAll('button[data-fg]').forEach(b => b.onclick = () => forgetAcc(b.dataset.fg, Number(b.dataset.fd)));
   const hu = (data ? data.units : []).filter(isHidU), eb = $('eahid');
@@ -671,6 +689,7 @@ function prepPin(mode) {
   $('lkmsg').textContent = mode === 'unlock' ? 'パスコードを入れてください' : mode === 'set1' ? (pinOn() ? '新しいパスコード（4〜6 けたの数字）を入れてください' : 'はじめに、このスマホで開くときのパスコード（4〜6 けたの数字）を決めてください') : 'もう一度、同じ数字を入れてください';
   $('lkforgot').hidden = mode !== 'unlock'; $('lkcancel').hidden = mode === 'unlock' || (!pinOn() && store.get('hama_pinoff') !== '1');
 }
+function lkWait(on) { $('lkwait').hidden = !on; $('lkgo').disabled = on; paintBusy(); }
 function askPin(mode) { prepPin(mode); show('lock'); setTimeout(() => $('lkin').focus(), 60); }
 function paintPin() { const on = !!pinOn(); $('mpinl').textContent = on ? 'ON（開くときにロック）' : 'OFF'; $('mpinset').textContent = on ? '変える' : '決める'; $('mpinoff').hidden = !on; }
 async function forceLogout(msg) {
@@ -689,7 +708,16 @@ $('lkgo').onclick = async () => {
     show('home'); alert('パスコードを決めました。次に開くときから、ロックがかかります。'); return;
   }
   const p = pinOn();
-  if (p && await pinHash(v, p.s) === p.h) { store.set('hama_pinbad', null); unlocked = true; if (data) show('home'); else load(true); return; }
+  if (p && await pinHash(v, p.s) === p.h) { store.set('hama_pinbad', null); 
+    if (data) { unlocked = true; show('home'); return; }
+    $('lkerr').textContent = ''; lkWait(true); $('lkin').blur();
+    unlocked = true;
+    let ok = await load(true, true);
+    if (!ok) ok = await load(true, true);   // 先に始めた通信が失敗したときは、1 回だけやり直す
+    lkWait(false);
+    if (!ok) { unlocked = false; $('lkerr').textContent = 'つながりませんでした。もう一度 OK を押してください'; }
+    return;
+  }
   const bad = Number(store.get('hama_pinbad') || 0) + 1; store.set('hama_pinbad', String(bad));
   if (bad >= 5) { forceLogout('パスコードを 5 回まちがえたので、ログアウトしました。パスワードでログインしてください。'); return; }
   pinBuf = ''; $('lkin').value = ''; $('lkerr').textContent = 'ちがいます（あと ' + (5 - bad) + ' 回まちがえるとログアウトします）';
@@ -759,20 +787,29 @@ function mondayOpenJst(j) {
   const t = Date.UTC(y, j.getUTCMonth(), j.getUTCDate());
   return t >= Date.UTC(y, 2, sun(2, 2)) && t < Date.UTC(y, 10, sun(10, 1)) ? 7 : 8;
 }
-async function load(go) {
-  if (!tok) { show('login'); return; }
+let stP = null, stK = '';   // いま待っている r_state（パスコードのあとは、これをそのまま使う）
+async function load(go, share) {
+  if (!tok) { show('login'); return true; }
   let r;
   const watching = $('detail').classList.contains('on');
-  try { r = await api('r_state', watching ? { watch: 1 } : undefined); } catch (e) { if (go) show('home'); return; }
-  if (!r.ok) { tok = null; store.set('hama_tok', null); show('login'); if (r.ng !== 'login') $('lerr').textContent = '読み込めませんでした'; return; }
+  try {
+    let q = stP;
+    if (!share || !q || stK !== tok) {
+      q = api('r_state', watching ? { watch: 1 } : undefined); stP = q; stK = tok;
+      const done = () => { if (stP === q) stP = null; }; q.then(done, done);
+    }
+    r = await q;
+  } catch (e) { if (go && !share) show('home'); return false; }
+  if (!r.ok) { tok = null; store.set('hama_tok', null); show('login'); if (r.ng !== 'login') $('lerr').textContent = '読み込めませんでした'; return true; }
   data = r;
   // 週末（日本時間 土曜 9:00〜月曜 7:00）は市場が閉まっていて、EA は金曜の「きょう」の数字を送り続ける。
   if (weekendClosed()) data.units.forEach(u => { if (u.s) { u.s.day = '0'; u.s.cl = ''; u.s.fx = ''; } });
-  renderHome(); renderNotes();
+  renderHome(); renderNotes(); if (!$('menu').hidden) paintHide();
   if ($('detail').classList.contains('on')) renderDetail();
   if ($('score').classList.contains('on')) { renderScore(); loadScore(scSel); }
   if (go) show('home');
   clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(false); }, $('detail').classList.contains('on') ? 15000 : 60000);
+  return true;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tok && data) load(false); });
 
