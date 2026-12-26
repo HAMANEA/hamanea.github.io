@@ -18,6 +18,7 @@
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#ffffff;--page:#f2f3f5;--card:#ffffff;--line:#dfe1e5;--tx:#1b1c1f;--sub:#6b6f76;--inv:#ffffff;--btn:#1b1c1f;--plus:#1f6fd1;--minus:#d0372d;--tre:#a8860f;--nami:#1688c4;--mado:#1f9a55;--red:#d0372d;--ok:#1f9a55;--wait:#a8860f;--alertbg:rgba(208,55,45,.06);--alertln:#f1c2be;--alerttx:#a3271f}}
 :root{--nagi:#a98be8}
 .hrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.hrow:has(+ .fgrow){border-bottom:0;padding-bottom:0}.fgrow{text-align:right;padding:0 0 6px;border-bottom:1px solid var(--line)}.fgrow:last-child{border-bottom:0}.hrow .link.del{color:#e5484d}.fgrow .link{color:var(--ng,#e5484d);font-size:13px;padding:6px 0}
 .hrow:last-child{border-bottom:0}
 .hrow .hn{flex:1;font-size:14px;line-height:1.4}
 .hrow .hn small{display:block;color:var(--sub);font-size:12px}
@@ -96,6 +97,7 @@ button{cursor:pointer}
 .tabbar button[data-acc="demo"] b{color:var(--nami)}
 .tabbar .bell b{opacity:1}
 .tabbar .sc b{opacity:1}
+.pvseg{margin:0 0 12px}.pvseg button{font-size:13px}
 .sceas{margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:3px}
 .nseg{margin-top:6px}.nseg button{font-size:13px}
 .sceas button{min-width:0;padding:7px 4px;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
@@ -444,9 +446,10 @@ const EA_ORDER = ['TRE', 'TRE2', 'TRE3', 'TRE4', 'NAMI', 'NAMI2', 'NAMI3', 'NAMI
 const srvOf = g => { const x = g.filter(u => u.srv).sort((a, b) => (b.seen || 0) - (a.seen || 0))[0]; return x ? x.srv : ''; };
 const nmH = n => esc(n).replace(/ (LV\.(\d+))$/, (m, t, d) => ` <span class="lvt lv${d}">${t}</span>`);
 const LOTN = ['HIGH', 'MID', 'LOW'];
-const LOST_MS = 6 * 60 * 1000;   // これより長く連絡がなければ「オフライン」
+const LOST_MS = 15 * 60 * 1000;   // これより長く連絡がなければ「オフライン」（受けとる側は 10 分ごとにしか書き残さないので、それより長く）
+const OLD_GAP_MS = 30 * 60 * 1000;   // 同じ子の新しい版より、これ以上前に連絡が止まった EA は「前に動いていた EA」
 // このページの版（アップのたびに変える）。開いたとき・戻ってきたときに新しい版があれば、自動で読み込み直す
-const PAGE_VER = '20261224c';
+const PAGE_VER = '20261227d';
 const verTx = v => 'ver ' + String(v).replace(/^v(er)?\s*/i, '');   // 版は「ver 2.63」（LV と見まちがえないように）
 async function checkVer() {
   try {
@@ -618,17 +621,43 @@ document.querySelectorAll('#hsmenu [data-hclose]').forEach(b => b.onclick = () =
 function accMenu(open) { $('accmenu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); }
 document.querySelectorAll('#accmenu [data-aclose]').forEach(b => b.onclick = () => accMenu(false));
 function menu(open) { $('menu').hidden = !open; document.documentElement.classList.toggle('mopen', !!open); if (open) { paintPin(); paintTheme(); paintHide(); $('mmail').textContent = data && data.mail ? '送り先: ' + data.mail : ''; } }
+// 使っていない口座だけ（どの EA からも 30 分以上連絡がない）。おおもとの記録から消すので、ほかのスマホからも消える
+const canForget = x => x.us.every(u => data.now - (u.seen || 0) >= 30 * 60000);
+const FORGET2 = 'これまでの成績も、見られなくなります。\n\n本当によろしいですか？';   // 消す前の、2 回目の確認
+async function forgetEAs(us) {   // 一覧から外した EA を、永久に消す
+  const nm = us.length === 1 ? `${(EA[us[0].ea] || [us[0].ea])[0]}（${us[0].demo ? 'デモ口座' : 'リアル口座'} ****${String(us[0].acc).slice(-4)}）` : `一覧から外した EA ${us.length} つ`;
+  if (!confirm(`${nm} を消しますか？\n\nこのページの一覧と成績から、永久に消えます。元には戻せません。\nMT5 の取引の記録は、そのまま残ります。\nEA をまた動かすと、新しく出てきます（消した成績は戻りません）。`)) return;
+  if (!confirm(FORGET2)) return;
+  let r; try { r = await api('r_forget', { units: us.map(u => u.unit) }); } catch (e) { r = null; }
+  if (!r || !r.ok) { alert(r && r.ng === 'live' ? 'まだ動いている EA があります。止めてから 30 分たつと消せます。' : '消せませんでした。少したってから、もう一度ためしてください。'); return; }
+  us.forEach(u => setHideU(u, false)); data.units = data.units.filter(u => !us.some(v => v.unit === u.unit));
+  accSel = null; paintHide(); renderHome();
+}
+async function forgetAcc(acc, demo) {
+  const nm = `${demo ? 'デモ口座' : 'リアル口座'} ****${String(acc).slice(-4)}`;
+  if (!confirm(`${nm} を消しますか？\n\nこのページの一覧と成績から、永久に消えます。元には戻せません。\nMT5 の口座や取引の記録は、そのまま残ります。\nこの口座で EA をまた動かすと、新しく出てきます（消した成績は戻りません）。`)) return;
+  if (!confirm(FORGET2)) return;
+  let r; try { r = await api('r_forget', { acc: acc, demo: demo }); } catch (e) { r = null; }
+  if (!r || !r.ok) { alert(r && r.ng === 'live' ? 'この口座では、EA がまだ動いています。止めてから 30 分たつと消せます。' : '消せませんでした。少したってから、もう一度ためしてください。'); return; }
+  data.units.filter(u => String(u.acc) === String(acc) && u.demo === !!demo).forEach(u => setHideU(u, false));
+  data.units = data.units.filter(u => !(String(u.acc) === String(acc) && u.demo === !!demo));
+  if (!data.units.some(u => String(u.acc) === String(acc))) setHide(acc, false);
+  accSel = null; paintHide(); renderHome();
+}
 function paintHide() {
   const box = $('acclist'); if (!box) return;
   const m = {};
   (data ? data.units : []).forEach(u => { const k = (u.demo ? 'd' : 'r') + u.acc; (m[k] = m[k] || { acc: u.acc, demo: u.demo, us: [] }).us.push(u); });
   const g = Object.values(m).sort((a, b) => (a.demo - b.demo) || String(a.acc).localeCompare(String(b.acc)));
   $('mhid').textContent = hide.length ? `${hide.length} つの口座をかくしています` : '';
-  box.innerHTML = g.length ? g.map(x => `<div class="hrow"><span class="hn">${x.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(x.acc).slice(-4))}<small>${esc(srvOf(x.us) || '')}${srvOf(x.us) ? ' ・ ' : ''}EA ${new Set(x.us.map(u => u.ea)).size} つ</small></span><button class="sw ${isHid(x.acc) ? '' : 'on'}" data-h="${esc(String(x.acc))}" aria-label="表示"></button></div>`).join('') : '<div class="empty">まだ口座がありません</div>';
+  box.innerHTML = g.length ? g.map(x => `<div class="hrow"><span class="hn">${x.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(x.acc).slice(-4))}<small>${esc(srvOf(x.us) || '')}${srvOf(x.us) ? ' ・ ' : ''}EA ${new Set(x.us.map(u => u.ea)).size} つ</small></span><button class="sw ${isHid(x.acc) ? '' : 'on'}" data-h="${esc(String(x.acc))}" aria-label="表示"></button></div>${canForget(x) ? `<div class="fgrow"><button class="link" data-fg="${esc(String(x.acc))}" data-fd="${x.demo ? 1 : 0}">この口座を消す</button></div>` : ''}`).join('') : '<div class="empty">まだ口座がありません</div>';
   box.querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { setHide(b.dataset.h, !isHid(b.dataset.h)); paintHide(); if (data) { accSel = null; renderHome(); } });
+  box.querySelectorAll('button[data-fg]').forEach(b => b.onclick = () => forgetAcc(b.dataset.fg, Number(b.dataset.fd)));
   const hu = (data ? data.units : []).filter(isHidU), eb = $('eahid');
   if (eb) {
-    eb.innerHTML = hu.length ? '<div class="lbl" style="margin:12px 0 2px">一覧から外した EA</div>' + hu.map(u => `<div class="hrow"><span class="hn">${nmH((EA[u.ea] || [u.ea])[0])}<small>${u.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(u.acc).slice(-4))}</small></span><button class="link" data-ru="${esc(u.unit)}">戻す</button></div>`).join('') : '';
+    eb.innerHTML = hu.length ? '<div class="lbl" style="margin:12px 0 2px">一覧から外した EA</div>' + hu.map(u => `<div class="hrow"><span class="hn">${nmH((EA[u.ea] || [u.ea])[0])}<small>${u.demo ? 'デモ口座' : 'リアル口座'} ****${esc(String(u.acc).slice(-4))}</small></span><button class="link" data-ru="${esc(u.unit)}">戻す</button>${canForget({ us: [u] }) ? `<button class="link del" data-du="${esc(u.unit)}">消す</button>` : ''}</div>`).join('') + (hu.filter(u => canForget({ us: [u] })).length > 1 ? '<div class="fgrow"><button class="link" id="duall">外した EA をぜんぶ消す</button></div>' : '') : '';
+    eb.querySelectorAll('button[data-du]').forEach(b => b.onclick = () => { const u = data.units.find(x => x.unit === b.dataset.du); if (u) forgetEAs([u]); });
+    if ($('duall')) $('duall').onclick = () => forgetEAs(data.units.filter(u => isHidU(u) && canForget({ us: [u] })));
     eb.querySelectorAll('button[data-ru]').forEach(b => b.onclick = () => { const u = data.units.find(x => x.unit === b.dataset.ru); if (u) setHideU(u, false); paintHide(); renderHome(); });
   }
   if (hu.length) $('mhid').textContent = [$('mhid').textContent, `${hu.length} つの EA を外しています`].filter(x => x).join('・');
@@ -756,8 +785,8 @@ function accounts() {
     m[a].forEach(u => { if (!best[u.ea] || (u.seen || 0) > (best[u.ea].seen || 0)) best[u.ea] = u; });
     m[a] = m[a].filter(u => best[u.ea] === u);
     // （一覧の下の「前に動いていた EA」にしまう。要確認・合計には数えない。開けば最後に届いたようすを見られる）
-    const ser = e => String(e).replace(/\d+$/, ''), live = u => u.seen && !u.alerted && data.now - u.seen <= LOST_MS;
-    m[a].forEach(u => { u.old = !live(u) && m[a].some(v => v !== u && ser(v.ea) === ser(u.ea) && live(v) && (v.seen || 0) > (u.seen || 0)); });
+    const ser = e => e === 'NAMI5' ? 'NAGI' : String(e).replace(/\d+$/, ''), live = u => u.seen && !u.alerted && data.now - u.seen <= LOST_MS;
+    m[a].forEach(u => { u.old = !live(u) && m[a].some(v => v !== u && ser(v.ea) === ser(u.ea) && (v.seen || 0) > (u.seen || 0) + (live(v) ? 0 : OLD_GAP_MS)); });
   });
   return m;
 }
@@ -851,6 +880,7 @@ function renderDetail() {
   ${hxCard(u, c)}
   ${viewCard(u, en, lot)}
   ${off ? '<button class="oldtg" id="hideu" style="border:1px solid var(--line);border-radius:12px;text-align:center;margin-top:6px">この EA を一覧から外す<small>もう使っていない EA を、このスマホの一覧から消します。EA がまた動いているあいだだけ、一覧に出ます</small></button>' : ''}</div>`;
+  prevBind($('dbody'), renderDetail);
   $('dbody').querySelectorAll('.tabs button[data-t]').forEach(b => b.onclick = () => { scTab = b.dataset.t; renderDetail(); });
   const hm = $('hxmore'); if (hm) hm.onclick = () => { hxAll = !hxAll; renderDetail(); };
   const hb = $('hideu'); if (hb) hb.onclick = () => { if (!confirm(`${(EA[u.ea] || [u.ea])[0]}（口座 ****${String(u.acc).slice(-4)}）を、一覧から外しますか？
@@ -880,6 +910,7 @@ function stCard(u, st, en, lot) {
 function plCard(u, c) {
   const s = u.s || {}, a = parseList(s.pos), sum = k => a.filter(p => p[0] === k).reduce((x, p) => x + Number(p[1] || 0), 0);
   let all = ''; String(s.sc || '').split(';').forEach(x => { const b = x.split(':'); if (b[0] === 'a' && b[1]) all = b[1].split(',')[0]; });
+  const sv = scView(u); if (sv && (sv.prev > 0 || !scPrev && sv.from)) all = String(sv.days.reduce((x, y) => x + y.pl, 0));   // 前のレベルの分を分ける
   const fx = String(s.fx == null ? '' : s.fx).split(','), hi = fx.length === 2 && fx[0] !== '' ? Number(fx[0]) : NaN, lo = fx.length === 2 && fx[1] !== '' ? Number(fx[1]) : NaN;
   const r = (k, v, cl, x) => `<div class="${x === 'ind' ? 'ind' : ''}">${k}</div><div class="v ${cl || ''}${x === 'big' ? ' big' : ''}">${v}</div>`;
   return `<div class="card"><h2>P / L</h2><div class="plg">` +
@@ -938,8 +969,10 @@ function slTp(p, bid) {
 }
 // 7. 成績（日・週・月）: 成績の画面と同じ r_score の日ごとの数字から作る
 function scCardD(u, c) {
-  const sc = scCache[u.unit];
-  if (!sc || !sc.days.length) return '';
+  const sc = scView(u);
+  if (!sc) return '';
+  const seg = sc.prev > 0 ? prevSeg() : '';
+  if (!sc.days.length) return seg ? `<div class="card"><h2>成績</h2>${seg}<div class="empty">いまのレベルになってから、まだ取引がありません。</div></div>` : '';
   const ds = sc.days.slice().sort((x, y) => x.d - y.d), all = agg(ds);
   let rows;
   if (scTab === 'd') rows = ds.slice(-7).reverse().map(x => [(x.d.getMonth() + 1) + '/' + x.d.getDate() + '（' + WD[x.d.getDay()] + '）', x.pl]);
@@ -951,11 +984,11 @@ function scCardD(u, c) {
   const mx = Math.max(1, ...rows.map(r => Math.abs(r[1])));
   let pk = 0, cum = 0, dd = 0; ds.forEach(x => { cum += x.pl; pk = Math.max(pk, cum); dd = Math.min(dd, cum - pk); });
   const best = ds.reduce((x, y) => y.pl > x.pl ? y : x), worst = ds.reduce((x, y) => y.pl < x.pl ? y : x);
-  return `<div class="card"><h2>成績</h2><div class="tabs">${[['d', '日'], ['w', '週'], ['m', '月']].map(([k, t]) => `<button data-t="${k}" class="${scTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>` +
+  return `<div class="card"><h2>成績</h2>${seg}<div class="tabs">${[['d', '日'], ['w', '週'], ['m', '月']].map(([k, t]) => `<button data-t="${k}" class="${scTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>` +
     rows.map(([k, v]) => `<div class="prow"><span>${k}</span><span class="bar2"><i class="${v < 0 ? 'm' : ''}" style="width:${Math.round(Math.abs(v) / mx * 100)}%"></i></span><span class="v ${cls(v)}">${money(v, c)}</span></div>`).join('') +
     `<div class="stat"><div>勝ち<b>${all.w}</b></div><div>負け<b>${all.n - all.w}</b></div><div>勝率<b>${winp(all)}</b></div>` +
     `<div>最大の落ちこみ<b class="${cls(dd)}">${dd < 0 ? money(dd, c) : '—'}</b></div><div>最高の日<b class="${cls(best.pl)}">${best.pl > 0 ? money(best.pl, c) : '—'}</b></div><div>最低の日<b class="${cls(worst.pl)}">${worst.pl < 0 ? money(worst.pl, c) : '—'}</b></div></div>` +
-    `<p class="small">ここまでの合計（このキーで動かしてから）。決済した取引だけで数えています。</p></div>`;
+    `<p class="small">${seg && !scPrev ? 'いまのレベルを動かし始めてからの合計です。' : 'ここまでの合計です。'}決済した取引だけで数えています。</p></div>`;
 }
 // 8. 決済したトレード（hx: 30 日・新しい順 20 件。前の EA は「本日の決済」だけ）
 function hxCard(u, c) {
@@ -1014,6 +1047,22 @@ function fxCard(s, c) {
 }
 // ===== 成績の画面（EA ごと。EA が送ってくる日ごとの成績から作る） =====
 let scSel = null; const scCache = {};
+// 前のレベルと成績を分ける（EA は、同じ口座で動かした前のレベルの分もいっしょに送ってくる）
+let scPrev = false;   // 「前のレベルもふくむ」
+const serOf = e => e === 'NAMI5' ? 'NAGI' : String(e).replace(/\d+$/, '');
+function lvStart(u) {   // いまのレベルを動かし始めた日（yyyymmdd）。前のレベルがなければ 0
+  const pv = data.units.filter(v => v.unit !== u.unit && String(v.acc) === String(u.acc) && v.demo === u.demo && v.ea !== u.ea && serOf(v.ea) === serOf(u.ea) && (v.seen || 0) < (u.seen || 0));
+  if (!pv.length) return 0;
+  const d = new Date((u.start || Math.max(...pv.map(v => v.seen || 0))) + 2 * 3600000);   // FX 会社の日付
+  return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+}
+function scView(u) {
+  const c = scCache[u.unit]; if (!c) return null;
+  const from = lvStart(u), now = c.days.filter(x => ymd(x.d) >= from);
+  return { t: c.t, from, prev: c.days.length - now.length, days: scPrev ? c.days : now };
+}
+const prevSeg = () => `<div class="seg pvseg"><button data-pv="0" class="${scPrev ? '' : 'on'}">いまのレベルだけ</button><button data-pv="1" class="${scPrev ? 'on' : ''}">前のレベルもふくむ</button></div>`;
+const prevBind = (el, f) => el.querySelectorAll('button[data-pv]').forEach(b => b.onclick = () => { scPrev = b.dataset.pv === '1'; f(); });
 const SC_ALL = '*ALL';
 // 日ごとの成績を、同じ日どうし足す
 function mergeDays(list) {
@@ -1057,10 +1106,13 @@ function renderScore() {
   $('sacc').textContent = (u.demo ? 'デモ口座' : 'リアル口座') + ' ****' + u.acc.slice(-4) + (u.srv ? ' ・ ' + u.srv : '');
   $('sceas').innerHTML = (us.length > 1 ? `<button data-u="${SC_ALL}" class="${isAll ? 'on' : ''}" style="--c:var(--btn)">合計<br>（EA ${us.length} つ）</button>` : '') + us.map(x => `<button data-u="${x.unit}" class="${x.unit === scSel ? 'on' : ''}" style="--c:var(--${(EA[x.ea] || [0, 'tre'])[1]})">${(EA[x.ea] || [x.ea])[0]}</button>`).join('');
   $('sceas').querySelectorAll('button').forEach(b => b.onclick = () => { scSel = b.dataset.u; renderScore(); loadScore(scSel); });
-  const sc = isAll ? (us.every(x => scCache[x.unit]) ? { t: Math.max(...us.map(x => scCache[x.unit].t || 0)), days: mergeDays(us.map(x => scCache[x.unit].days)) } : null) : scCache[scSel];
+  const sc = isAll ? (us.every(x => scCache[x.unit]) ? { t: Math.max(...us.map(x => scCache[x.unit].t || 0)), days: mergeDays(us.map(x => scView(x).days)) } : null) : scView(u);
+  const pvU = (isAll ? us : [u]).filter(x => scCache[x.unit] && scView(x).prev > 0);   // 前のレベルの成績がある EA
   const body = $('sbody'); body.style.setProperty('--c', `var(--${e[1]})`);
   if (!sc) { body.innerHTML = '<div class="card"><div class="empty">読み込んでいます…</div></div>'; return; }
   const D = sc.days;
+  const pvTop = pvU.length ? prevSeg() + `<p class="small" style="margin:-4px 0 8px">${scPrev ? '前のレベルで動かしていた分も入っています。' : 'いまのレベルを動かし始めた日から：' + pvU.map(x => { const f = scView(x).from; return (EA[x.ea] || [x.ea])[0] + ' ' + Math.floor(f / 100) % 100 + '/' + f % 100; }).join('、')}</p>` : '';
+  if (!D.length && pvU.length) { body.innerHTML = pvTop + '<div class="card"><div class="empty">いまのレベルになってから、まだ取引がありません。</div></div>'; prevBind(body, renderScore); return; }
   if (!D.length) { body.innerHTML = '<div class="card"><div class="empty">まだ成績が届いていません。<br>EA が新しい版になると、取引のあとに届きます。</div></div>'; return; }
   const today = new Date(Math.max(Date.now(), D[D.length - 1].d.getTime())); today.setHours(0, 0, 0, 0);
   const by = {}; D.forEach(x => { by[ymd(x.d)] = x; });
@@ -1103,12 +1155,13 @@ function renderScore() {
   // 5) 日ごと（取引のあった日。新しい日が上・31 日分）
   const dt = '<div class="scroll-x"><table class="st2"><tr><th>日付</th><th>損益</th><th>買い／売り</th><th>決済<br>勝率</th></tr>' +
     D.slice(-31).reverse().map(x => `<tr class="${x.d.getDay() === 6 ? 'sat' : x.d.getDay() === 0 ? 'sun' : ''}"><td>${x.d.getMonth() + 1}/${x.d.getDate()}（${WD[x.d.getDay()]}）</td>${M(x.pl, 1)}${BS(x)}${NW(x)}</tr>`).join('') + '</table></div>';
-  body.innerHTML = `<p class="small" style="margin:0 0 8px">金額の単位：${unit}</p><div class="card"><h2>直近 1 週間<small>新しい日が上</small></h2>${wk}</div>
+  body.innerHTML = `${pvTop}<p class="small" style="margin:0 0 8px">金額の単位：${unit}</p><div class="card"><h2>直近 1 週間<small>新しい日が上</small></h2>${wk}</div>
   <div class="card"><h2>期間のまとめ</h2>${sm}</div>
   <div class="card"><h2>損益の推移<small>これまでの累計</small></h2>${ch}</div>
   <div class="card"><h2>月ごと<small>新しい月が上</small></h2>${mt}</div>
   <div class="card"><h2>日ごと<small>取引のあった日・新しい日が上</small></h2>${dt}</div>
   <p class="small">※ ${isAll ? 'この口座の EA（上のボタンの ' + us.length + ' つ）を全部足した' : 'この EA がこの口座で決済した取引の'}記録です（スワップ・手数料こみ、入出金は入りません）。日付は FX 会社のサーバーの日付、週は月曜から。${sc.t ? (isAll ? 'いちばん新しく届いたのは ' : 'EA から届いたのは ') + new Date(sc.t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '。' : ''}</p>`;
+  prevBind(body, renderScore);
 }
 $('toscore').onclick = () => openScore();
 
@@ -1174,6 +1227,7 @@ function mockApi(op, q) {
   if (op === 'r_setpw') return { ok: 1, tok: 'mock' };
   if (op === 'r_state') return { ok: 1, now: now, units: D.units, notes: D.notes, prefs: D.prefs, mail: 'ex***@mail.jp' };
   if (op === 'r_cmd') return { ng: 'view' };
+  if (op === 'r_forget') { D.units = D.units.filter(u => q.units ? q.units.indexOf(u.unit) < 0 : !(String(u.acc) === String(q.acc) && u.demo === !!q.demo)); return { ok: 1 }; }
   if (op === 'r_prefs') { D.prefs = q.prefs; return { ok: 1 }; }
   if (op === 'r_score') { // 見本: それらしい日ごとの成績（土日は休み）
     let s = [], d = new Date(); d.setDate(d.getDate() - 200); let seed = q.unit.length * 7;
